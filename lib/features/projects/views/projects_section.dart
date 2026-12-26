@@ -4,6 +4,7 @@ import '../../../core/constants/app_breakpoints.dart';
 import '../../../core/constants/app_spacing.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../core/widgets/equal_height_grid.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../../data/models/project.dart';
 import '../../../data/sources/asset_availability_service.dart';
@@ -11,7 +12,7 @@ import '../widgets/project_card.dart';
 
 /// Dynamic project showcase section powered entirely by `assets/data/projects.json`.
 ///
-/// Supports any number of projects and categories without modifying UI code.
+/// Uses balanced equal-height rows and keyboard-accessible filter controls.
 class ProjectsSection extends StatelessWidget {
   const ProjectsSection({
     super.key,
@@ -32,7 +33,6 @@ class ProjectsSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final double width = MediaQuery.sizeOf(context).width;
 
-    // Build filter pills dynamically from loaded project categories.
     final Set<String> categoriesSet = <String>{'All', 'Featured'};
     for (final Project p in projects) {
       if (p.category.trim().isNotEmpty) categoriesSet.add(p.category.trim());
@@ -64,9 +64,10 @@ class ProjectsSection extends StatelessWidget {
             children: [
               SectionHeader(
                 eyebrow: 'Featured Projects',
-                title: 'Applications built across enterprise, business, and personal work.',
+                title:
+                    'Applications built across enterprise, business, and personal work.',
                 subtitle:
-                    'Select any project to inspect its architecture, features, and dedicated mobile, tablet, web, or KDS screenshot galleries.',
+                    'Select any project to inspect its architecture, features, and dedicated mobile, tablet, web, or KDS galleries.',
                 trailing: Text(
                   '${filtered.length} ${filtered.length == 1 ? "project" : "projects"} shown',
                   style: AppTypography.monoLabel(
@@ -76,7 +77,6 @@ class ProjectsSection extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: AppSpacing.xl),
-              // Animated filter pills
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
@@ -118,21 +118,16 @@ class ProjectsSection extends StatelessWidget {
                               : constraints.maxWidth >= 660
                                   ? 2
                                   : 1;
-                          const double gap = 24;
-                          final double cardWidth =
-                              (constraints.maxWidth - gap * (cols - 1)) / cols;
-                          return Wrap(
-                            spacing: gap,
-                            runSpacing: gap,
+                          return EqualHeightGrid(
+                            maxColumns: cols,
+                            spacing: 24,
+                            runSpacing: 24,
                             children: [
                               for (final Project project in filtered)
-                                SizedBox(
-                                  width: cardWidth,
-                                  child: ProjectCard(
-                                    project: project,
-                                    assets: assets,
-                                    onTap: () => onOpenProject(project.id),
-                                  ),
+                                ProjectCard(
+                                  project: project,
+                                  assets: assets,
+                                  onTap: () => onOpenProject(project.id),
                                 ),
                             ],
                           );
@@ -147,7 +142,7 @@ class ProjectsSection extends StatelessWidget {
   }
 }
 
-class _FilterPill extends StatelessWidget {
+class _FilterPill extends StatefulWidget {
   const _FilterPill({
     required this.label,
     required this.selected,
@@ -159,27 +154,47 @@ class _FilterPill extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
+  State<_FilterPill> createState() => _FilterPillState();
+}
+
+class _FilterPillState extends State<_FilterPill> {
+  bool _focused = false;
+
+  @override
   Widget build(BuildContext context) {
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      child: GestureDetector(
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: AppDurations.fast,
-          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 9),
-          decoration: BoxDecoration(
-            color: selected ? AppColors.darkBg : AppColors.lightBgAlt,
-            borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
-            border: Border.all(
-              color: selected ? AppColors.darkBg : AppColors.lightBorder,
+    return Semantics(
+      button: true,
+      selected: widget.selected,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: widget.onTap,
+          onFocusChange: (f) => setState(() => _focused = f),
+          borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+          child: AnimatedContainer(
+            duration: AppDurations.fast,
+            constraints: const BoxConstraints(minHeight: 40),
+            padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 9),
+            decoration: BoxDecoration(
+              color: widget.selected ? AppColors.darkBg : AppColors.lightBgAlt,
+              borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+              border: Border.all(
+                color: _focused
+                    ? AppColors.focusRingLight
+                    : widget.selected
+                        ? AppColors.darkBg
+                        : AppColors.lightBorder,
+                width: _focused ? 2 : 1,
+              ),
             ),
-          ),
-          child: Text(
-            label,
-            style: AppTypography.bodySmall().copyWith(
-              fontSize: 13.5,
-              fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-              color: selected ? Colors.white : AppColors.lightTextSecondary,
+            child: Text(
+              widget.label,
+              style: AppTypography.bodySmall().copyWith(
+                fontSize: 13.5,
+                fontWeight: widget.selected ? FontWeight.w600 : FontWeight.w500,
+                color:
+                    widget.selected ? Colors.white : AppColors.lightTextSecondary,
+              ),
             ),
           ),
         ),

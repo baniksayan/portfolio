@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/constants/app_spacing.dart';
@@ -10,7 +11,7 @@ import '../../../data/sources/asset_availability_service.dart';
 import '../../../shared/widgets/image_lightbox_dialog.dart';
 
 /// Displays screenshots for a single platform gallery group while preserving
-/// authentic aspect ratios and providing click-to-zoom lightbox preview.
+/// authentic aspect ratios, keyboard accessibility, and click-to-zoom lightbox preview.
 class ProjectGalleryView extends StatelessWidget {
   const ProjectGalleryView({
     super.key,
@@ -128,91 +129,109 @@ class _GalleryItemCard extends StatefulWidget {
 
 class _GalleryItemCardState extends State<_GalleryItemCard> {
   bool _hovered = false;
+  bool _focused = false;
 
   @override
   Widget build(BuildContext context) {
     final ProjectMediaItem item = widget.item;
     final bool isPortrait = item.aspectRatio < 0.85;
+    final Color safeAccent =
+        AppColors.readableAccent(widget.accentColor, dark: false);
 
     return MouseRegion(
       cursor: SystemMouseCursors.click,
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
-      child: GestureDetector(
-        onTap: widget.onTap,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            AnimatedContainer(
-              duration: AppDurations.fast,
-              transform: Matrix4.translationValues(0, _hovered ? -3 : 0, 0),
-              padding: EdgeInsets.all(isPortrait ? 20 : 12),
-              decoration: BoxDecoration(
-                color: AppColors.lightBgAlt,
-                borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-                border: Border.all(
-                  color: _hovered
-                      ? widget.accentColor.withValues(alpha: 0.45)
-                      : AppColors.lightBorder,
-                ),
-              ),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: isPortrait ? 270 : double.infinity,
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+        child: InkWell(
+          onTap: widget.onTap,
+          onFocusChange: (f) => setState(() => _focused = f),
+          borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+          child: Padding(
+            padding: const EdgeInsets.all(2),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                AnimatedContainer(
+                  duration: AppDurations.fast,
+                  transform:
+                      Matrix4.translationValues(0, _hovered ? -3 : 0, 0),
+                  padding: EdgeInsets.all(isPortrait ? 20 : 12),
+                  decoration: BoxDecoration(
+                    color: AppColors.lightBgAlt,
+                    borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+                    border: Border.all(
+                      color: _focused
+                          ? AppColors.focusRingLight
+                          : _hovered
+                              ? safeAccent.withValues(alpha: 0.45)
+                              : AppColors.lightBorder,
+                      width: _focused ? 2 : 1,
+                    ),
                   ),
-                  child: DeviceFrame(
-                    deviceType: item.deviceType,
-                    aspectRatio: item.aspectRatio,
-                    showFrame: widget.showFrame,
-                    child: PortfolioImage(
-                      assets: widget.assets,
-                      assetPath: item.assetPath,
-                      title: item.title,
-                      expectedFilename: item.expectedFilename,
-                      recommendedDimensions: item.recommendedDimensions,
-                      categoryLabel: item.deviceType,
-                      wireframeKind: item.wireframeKind,
-                      aspectRatio: item.aspectRatio,
-                      accentColor: widget.accentColor,
-                      compact: isPortrait,
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: isPortrait ? 270 : double.infinity,
+                      ),
+                      child: DeviceFrame(
+                        deviceType: item.deviceType,
+                        aspectRatio: item.aspectRatio,
+                        showFrame: widget.showFrame,
+                        child: PortfolioImage(
+                          assets: widget.assets,
+                          assetPath: item.assetPath,
+                          title: item.title,
+                          expectedFilename: item.expectedFilename,
+                          recommendedDimensions: item.recommendedDimensions,
+                          categoryLabel: isPortrait ? null : item.deviceType,
+                          wireframeKind: item.wireframeKind,
+                          aspectRatio: item.aspectRatio,
+                          accentColor: safeAccent,
+                          compact: isPortrait,
+                        ),
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.sm + 2),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    item.title,
-                    style: AppTypography.cardTitle(size: 16),
+                const SizedBox(height: AppSpacing.sm + 2),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        item.title,
+                        style: AppTypography.cardTitle(size: 16),
+                      ),
+                    ),
+                    const Icon(
+                      Icons.zoom_in_rounded,
+                      size: 17,
+                      color: AppColors.lightTextMuted,
+                    ),
+                  ],
+                ),
+                if (item.description.isNotEmpty) ...[
+                  const SizedBox(height: 3),
+                  Text(
+                    item.description,
+                    style: AppTypography.bodySmall(),
                   ),
-                ),
-                const Icon(
-                  Icons.zoom_in_rounded,
-                  size: 17,
-                  color: AppColors.lightTextMuted,
-                ),
+                ],
+                if (kDebugMode) ...[
+                  const SizedBox(height: 4),
+                  SelectableText(
+                    item.assetPath,
+                    style: AppTypography.monoLabel(
+                      color: AppColors.lightTextMuted,
+                      size: 10.5,
+                    ).copyWith(letterSpacing: 0.1),
+                  ),
+                ],
               ],
             ),
-            if (item.description.isNotEmpty) ...[
-              const SizedBox(height: 3),
-              Text(
-                item.description,
-                style: AppTypography.bodySmall(),
-              ),
-            ],
-            const SizedBox(height: 4),
-            SelectableText(
-              item.assetPath,
-              style: AppTypography.monoLabel(
-                color: AppColors.lightTextMuted,
-                size: 10.5,
-              ).copyWith(letterSpacing: 0.1),
-            ),
-          ],
+          ),
         ),
       ),
     );

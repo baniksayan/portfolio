@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sayan_banik_portfolio/core/widgets/equal_height_grid.dart';
 import 'package:sayan_banik_portfolio/data/models/project.dart';
 import 'package:sayan_banik_portfolio/data/repositories/portfolio_repository.dart';
 import 'package:sayan_banik_portfolio/data/sources/asset_availability_service.dart';
@@ -6,7 +7,7 @@ import 'package:sayan_banik_portfolio/data/sources/asset_availability_service.da
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('loads all bundled JSON files and respects confidentiality rules', () async {
+  test('loads all bundled JSON files and respects confidentiality & links', () async {
     final PortfolioRepository repo = PortfolioRepository(
       assetsFuture: Future<AssetAvailabilityService>.value(
         AssetAvailabilityService.fromSet(const <String>{}),
@@ -19,11 +20,12 @@ void main() {
     expect(bundle.experience.first.company, 'Wizard Communications Pvt. Ltd.');
     expect(bundle.experience.first.responsibilities.length, 9);
 
-    // Confidential company projects must not expose public repo URLs
+    // Confidential company projects must not expose public repo or companion URLs
     final Project? serviceWorks = bundle.findProjectById('serviceworks');
     expect(serviceWorks, isNotNull);
     expect(serviceWorks!.isConfidential, isTrue);
     expect(serviceWorks.publicRepositoryUrl, isNull);
+    expect(serviceWorks.publicCompanionRepositories, isEmpty);
     expect(
       serviceWorks.galleryGroups.map((g) => g.id).toList(),
       equals(<String>['mobile', 'tablet']),
@@ -38,8 +40,26 @@ void main() {
       equals(<String>['pos-tablet', 'kds']),
     );
 
+    // QA-022: Paper Pen live URL & ISBN companion BookFair-Manager repo
+    final Project? paperPen = bundle.findProjectById('paper-pen');
+    expect(
+      paperPen?.validLiveUrl,
+      'https://baniksayan.github.io/Paper-Pen-Publishing-House/',
+    );
+    final Project? isbn = bundle.findProjectById('isbn-scanner');
+    expect(isbn?.publicCompanionRepositories.length, 1);
+    expect(
+      isbn?.publicCompanionRepositories.first.url,
+      'https://github.com/baniksayan/BookFair-Manager',
+    );
+
+    // QA-025: Single-year project date range avoids redundant "2025 – 2025"
+    final Project? smartSplit = bundle.findProjectById('smartsplit');
+    expect(smartSplit?.dateRangeLabel, '2025');
+
     // GitHub showcase excludes confidential company repos
-    final Iterable<String> repoNames = bundle.githubRepos.map((r) => r.name.toLowerCase());
+    final Iterable<String> repoNames =
+        bundle.githubRepos.map((r) => r.name.toLowerCase());
     expect(repoNames.contains('restaurant_pos_system'), isFalse);
     expect(repoNames.contains('serviceworks'), isFalse);
 
@@ -74,5 +94,13 @@ void main() {
     expect(dynamicProject.galleryGroups.first.id, 'mobile');
     expect(dynamicProject.galleryGroups.last.id, 'tablet');
     expect(dynamicProject.totalGallerySlots, 2);
+  });
+
+  test('EqualHeightGrid.rowSizes avoids single-card orphan rows', () {
+    expect(EqualHeightGrid.rowSizes(7, 3), equals(<int>[3, 2, 2]));
+    expect(EqualHeightGrid.rowSizes(10, 3), equals(<int>[3, 3, 2, 2]));
+    expect(EqualHeightGrid.rowSizes(4, 3), equals(<int>[2, 2]));
+    expect(EqualHeightGrid.rowSizes(4, 2), equals(<int>[2, 2]));
+    expect(EqualHeightGrid.rowSizes(6, 3), equals(<int>[3, 3]));
   });
 }

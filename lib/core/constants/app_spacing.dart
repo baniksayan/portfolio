@@ -9,7 +9,7 @@ abstract final class AppSpacing {
   static const double xxl = 48;
   static const double xxxl = 64;
   static const double sectionDesktop = 104;
-  static const double sectionTablet = 80;
+  static const double sectionTablet = 92;
   static const double sectionMobile = 84;
 
   static const double navBarHeight = 72;

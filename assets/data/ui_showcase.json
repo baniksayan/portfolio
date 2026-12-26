@@ -100,7 +100,7 @@
       "assetPath": "assets/projects/paper_pen/desktop_books.png",
       "expectedFilename": "desktop_books.png",
       "wireframeKind": "store_grid",
-      "description": "Fluid breakpoint adaptation from wide editorial grids down to single-column mobile reading cards."
+      "description": "Adaptive web showcase pairing desktop editorial grids with a single-column mobile reading experience."
     },
     {
       "id": "ui-redesign-compare",

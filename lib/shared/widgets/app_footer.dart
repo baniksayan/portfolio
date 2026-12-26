@@ -8,7 +8,8 @@ import '../../core/utils/external_link_helper.dart';
 import '../../data/models/profile_data.dart';
 import 'brand_logo_mark.dart';
 
-/// Clean dark-anchored footer completing the Hybrid Premium rhythm.
+/// Clean dark-anchored footer with full-width left/right alignment and
+/// accessible semantic links.
 class AppFooter extends StatelessWidget {
   const AppFooter({
     super.key,
@@ -33,58 +34,69 @@ class AppFooter extends StatelessWidget {
       ),
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: AppBreakpoints.maxContentWidth),
+          constraints:
+              const BoxConstraints(maxWidth: AppBreakpoints.maxContentWidth),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const Divider(color: AppColors.darkBorder, height: 1),
               const SizedBox(height: AppSpacing.lg),
-              Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                runSpacing: AppSpacing.md,
-                spacing: AppSpacing.lg,
-                children: [
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const BrandLogoMark.appIcon(size: 32),
-                      const SizedBox(width: 10),
-                      Flexible(
-                        child: Text(
-                          '© $year ${profile.fullName}. Built with Flutter Web.',
-                          style: AppTypography.bodySmall(dark: true),
+              SizedBox(
+                width: double.infinity,
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  runSpacing: AppSpacing.md,
+                  spacing: AppSpacing.lg,
+                  children: [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const BrandLogoMark.appIcon(size: 32),
+                        const SizedBox(width: 10),
+                        Flexible(
+                          child: Text(
+                            '© $year ${profile.fullName}. Built with Flutter Web.',
+                            style: AppTypography.bodySmall(dark: true),
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                  Wrap(
-                    spacing: AppSpacing.md,
-                    runSpacing: AppSpacing.xs,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      _FooterLink(
-                        label: 'GitHub',
-                        onTap: () => ExternalLinkHelper.openUrl(profile.githubUrl),
-                      ),
-                      _FooterLink(
-                        label: 'LinkedIn',
-                        onTap: () => ExternalLinkHelper.openUrl(profile.linkedinUrl),
-                      ),
-                      _FooterLink(
-                        label: 'Email',
-                        onTap: () => ExternalLinkHelper.openEmail(
-                          address: profile.email,
-                          subject: 'Hello ${profile.fullName}',
-                        ),
-                      ),
-                      if (onNavigateTop != null)
+                      ],
+                    ),
+                    Wrap(
+                      spacing: AppSpacing.sm,
+                      runSpacing: AppSpacing.xs,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
                         _FooterLink(
-                          label: 'Back to top ↑',
-                          onTap: onNavigateTop!,
+                          label: 'GitHub',
+                          isExternalLink: true,
+                          onTap: () =>
+                              ExternalLinkHelper.openUrl(profile.githubUrl),
                         ),
-                    ],
-                  ),
-                ],
+                        _FooterLink(
+                          label: 'LinkedIn',
+                          isExternalLink: true,
+                          onTap: () =>
+                              ExternalLinkHelper.openUrl(profile.linkedinUrl),
+                        ),
+                        _FooterLink(
+                          label: 'Email',
+                          isExternalLink: true,
+                          onTap: () => ExternalLinkHelper.openEmail(
+                            address: profile.email,
+                            subject: 'Hello ${profile.fullName}',
+                          ),
+                        ),
+                        if (onNavigateTop != null)
+                          _FooterLink(
+                            label: 'Back to top ↑',
+                            isExternalLink: false,
+                            onTap: onNavigateTop!,
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
@@ -94,24 +106,49 @@ class AppFooter extends StatelessWidget {
   }
 }
 
-class _FooterLink extends StatelessWidget {
-  const _FooterLink({required this.label, required this.onTap});
+class _FooterLink extends StatefulWidget {
+  const _FooterLink({
+    required this.label,
+    required this.isExternalLink,
+    required this.onTap,
+  });
 
   final String label;
+  final bool isExternalLink;
   final VoidCallback onTap;
 
   @override
+  State<_FooterLink> createState() => _FooterLinkState();
+}
+
+class _FooterLinkState extends State<_FooterLink> {
+  bool _focused = false;
+
+  @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(6),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-        child: Text(
-          label,
-          style: AppTypography.bodySmall(dark: true).copyWith(
-            color: AppColors.darkTextSecondary,
-            fontWeight: FontWeight.w500,
+    return Semantics(
+      link: widget.isExternalLink,
+      button: !widget.isExternalLink,
+      child: InkWell(
+        onTap: widget.onTap,
+        onFocusChange: (focused) => setState(() => _focused = focused),
+        borderRadius: BorderRadius.circular(8),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 40),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(
+              color: _focused ? AppColors.focusRingDark : Colors.transparent,
+              width: 1.5,
+            ),
+          ),
+          child: Text(
+            widget.label,
+            style: AppTypography.bodySmall(dark: true).copyWith(
+              color: AppColors.darkTextSecondary,
+              fontWeight: FontWeight.w500,
+            ),
           ),
         ),
       ),

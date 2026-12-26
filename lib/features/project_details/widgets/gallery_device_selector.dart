@@ -5,8 +5,8 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../data/models/project.dart';
 
-/// Segmented selector keeping platform galleries strictly distinct (for example
-/// `[Mobile]` vs `[Tablet]` for ServiceWorks, or `[POS Tablet]` vs `[KDS]`).
+/// Keyboard-accessible segmented selector keeping platform galleries strictly
+/// distinct (e.g. `[Mobile]` vs `[Tablet]` for ServiceWorks, `[POS Tablet]` vs `[KDS]`).
 class GalleryDeviceSelector extends StatelessWidget {
   const GalleryDeviceSelector({
     super.key,
@@ -44,7 +44,7 @@ class GalleryDeviceSelector extends StatelessWidget {
   }
 }
 
-class _DeviceTab extends StatelessWidget {
+class _DeviceTab extends StatefulWidget {
   const _DeviceTab({
     required this.group,
     required this.selected,
@@ -56,8 +56,15 @@ class _DeviceTab extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
+  State<_DeviceTab> createState() => _DeviceTabState();
+}
+
+class _DeviceTabState extends State<_DeviceTab> {
+  bool _focused = false;
+
+  @override
   Widget build(BuildContext context) {
-    final IconData icon = switch (group.deviceType) {
+    final IconData icon = switch (widget.group.deviceType) {
       'tablet' => Icons.tablet_mac_rounded,
       'kds' => Icons.monitor_rounded,
       'web' => Icons.language_rounded,
@@ -65,63 +72,79 @@ class _DeviceTab extends StatelessWidget {
       _ => Icons.smartphone_rounded,
     };
 
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      child: GestureDetector(
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: AppDurations.fast,
-          curve: Curves.easeOutCubic,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          decoration: BoxDecoration(
-            color: selected ? AppColors.darkBg : Colors.transparent,
-            borderRadius: BorderRadius.circular(AppSpacing.radiusSm + 2),
-            boxShadow: selected
-                ? [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.14),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
-                    ),
-                  ]
-                : null,
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                icon,
-                size: 16,
-                color: selected ? Colors.white : AppColors.lightTextSecondary,
+    return Semantics(
+      button: true,
+      selected: widget.selected,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: widget.onTap,
+          onFocusChange: (f) => setState(() => _focused = f),
+          borderRadius: BorderRadius.circular(AppSpacing.radiusSm + 2),
+          child: AnimatedContainer(
+            duration: AppDurations.fast,
+            curve: Curves.easeOutCubic,
+            constraints: const BoxConstraints(minHeight: 42),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            decoration: BoxDecoration(
+              color: widget.selected ? AppColors.darkBg : Colors.transparent,
+              borderRadius: BorderRadius.circular(AppSpacing.radiusSm + 2),
+              border: Border.all(
+                color: _focused ? AppColors.focusRingLight : Colors.transparent,
+                width: 2,
               ),
-              const SizedBox(width: 8),
-              Text(
-                group.label,
-                style: AppTypography.label(
-                  color: selected ? Colors.white : AppColors.lightTextPrimary,
-                ).copyWith(fontSize: 13.5),
-              ),
-              const SizedBox(width: 7),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                decoration: BoxDecoration(
-                  color: selected
-                      ? Colors.white.withValues(alpha: 0.16)
-                      : AppColors.lightBorder.withValues(alpha: 0.7),
-                  borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+              boxShadow: widget.selected
+                  ? [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.14),
+                        blurRadius: 10,
+                        offset: const Offset(0, 4),
+                      ),
+                    ]
+                  : null,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  icon,
+                  size: 16,
+                  color: widget.selected
+                      ? Colors.white
+                      : AppColors.lightTextSecondary,
                 ),
-                child: Text(
-                  '${group.items.length}',
-                  style: AppTypography.monoLabel(
-                    dark: selected,
-                    color: selected
+                const SizedBox(width: 8),
+                Text(
+                  widget.group.label,
+                  style: AppTypography.label(
+                    color: widget.selected
                         ? Colors.white
-                        : AppColors.lightTextSecondary,
-                    size: 10.5,
+                        : AppColors.lightTextPrimary,
+                  ).copyWith(fontSize: 13.5),
+                ),
+                const SizedBox(width: 7),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: widget.selected
+                        ? Colors.white.withValues(alpha: 0.16)
+                        : AppColors.lightBorder.withValues(alpha: 0.7),
+                    borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+                  ),
+                  child: Text(
+                    '${widget.group.items.length}',
+                    style: AppTypography.monoLabel(
+                      dark: widget.selected,
+                      color: widget.selected
+                          ? Colors.white
+                          : AppColors.lightTextSecondary,
+                      size: 10.5,
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

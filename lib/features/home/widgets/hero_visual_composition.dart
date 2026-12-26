@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/constants/app_spacing.dart';
@@ -126,50 +127,58 @@ class _MonogramPortraitEmblem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Tooltip(
-      message: 'Optional portrait slot: $portraitPath (4:5, min 1200×1500 px)',
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          RepaintBoundary(child: CustomPaint(painter: _OrbitalGridPainter())),
-          Center(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 28),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const BrandLogoMark.transparent(width: 220, height: 152),
-                  const SizedBox(height: 18),
-                  Text(
-                    fullName,
-                    style: AppTypography.cardTitle(dark: true, size: 19),
+    final Widget body = Stack(
+      fit: StackFit.expand,
+      children: [
+        RepaintBoundary(child: CustomPaint(painter: _OrbitalGridPainter())),
+        Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 28),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const BrandLogoMark.transparent(width: 220, height: 152),
+                const SizedBox(height: 18),
+                Text(
+                  fullName,
+                  style: AppTypography.cardTitle(dark: true, size: 19),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'FLUTTER · UI\u2060/\u2060UX ENGINEERING',
+                  textAlign: TextAlign.center,
+                  style: AppTypography.monoLabel(
+                    dark: true,
+                    color: AppColors.darkTextMuted,
+                    size: 10.5,
                   ),
-                  const SizedBox(height: 4),
+                ),
+                if (kDebugMode) ...[
+                  const SizedBox(height: 12),
                   Text(
-                    'FLUTTER · UI/UX ENGINEERING',
-                    style: AppTypography.monoLabel(
-                      dark: true,
-                      color: AppColors.darkTextMuted,
-                      size: 10.5,
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  Text(
-                    'Optional portrait slot · 4:5',
+                    'Debug portrait slot: $portraitPath (4:5)',
                     textAlign: TextAlign.center,
                     style: AppTypography.monoLabel(
                       dark: true,
-                      color: AppColors.darkTextMuted.withValues(alpha: 0.72),
+                      color: AppColors.darkTextMuted,
                       size: 9.5,
-                    ).copyWith(letterSpacing: 0.4),
+                    ).copyWith(letterSpacing: 0.3),
                   ),
                 ],
-              ),
+              ],
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
+
+    if (kDebugMode) {
+      return Tooltip(
+        message: 'Debug portrait slot: $portraitPath (4:5, min 1200×1500 px)',
+        child: body,
+      );
+    }
+    return body;
   }
 }
 

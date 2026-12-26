@@ -6,7 +6,8 @@ import '../../core/theme/app_typography.dart';
 
 enum PortfolioButtonVariant { primary, darkOutline, lightOutline, darkSolid }
 
-/// Premium interactive button with smooth hover elevation and accessible focus.
+/// Premium interactive button with hover elevation, accessible 44px touch target
+/// ergonomics, and a crisp high-contrast keyboard focus ring.
 class PortfolioButton extends StatefulWidget {
   const PortfolioButton({
     super.key,
@@ -31,6 +32,7 @@ class PortfolioButton extends StatefulWidget {
 
 class _PortfolioButtonState extends State<PortfolioButton> {
   bool _hovered = false;
+  bool _focused = false;
 
   @override
   Widget build(BuildContext context) {
@@ -38,6 +40,7 @@ class _PortfolioButtonState extends State<PortfolioButton> {
     final bool isDarkOutline =
         widget.variant == PortfolioButtonVariant.darkOutline;
     final bool isDarkSolid = widget.variant == PortfolioButtonVariant.darkSolid;
+    final bool isDarkSurface = isPrimary || isDarkOutline || isDarkSolid;
 
     final Color fg = switch (widget.variant) {
       PortfolioButtonVariant.primary => Colors.white,
@@ -45,6 +48,9 @@ class _PortfolioButtonState extends State<PortfolioButton> {
       PortfolioButtonVariant.darkOutline => AppColors.darkTextPrimary,
       PortfolioButtonVariant.lightOutline => AppColors.lightTextPrimary,
     };
+
+    final Color focusColor =
+        isDarkSurface ? AppColors.focusRingDark : AppColors.focusRingLight;
 
     final BoxDecoration decoration = switch (widget.variant) {
       PortfolioButtonVariant.primary => BoxDecoration(
@@ -96,52 +102,74 @@ class _PortfolioButtonState extends State<PortfolioButton> {
       child: AnimatedContainer(
         duration: AppDurations.fast,
         curve: Curves.easeOutCubic,
-        transform: Matrix4.translationValues(0, _hovered ? -1.5 : 0, 0),
-        decoration: decoration,
-        child: Material(
-          color: Colors.transparent,
-          borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-          child: InkWell(
-            onTap: widget.onPressed,
+        padding: const EdgeInsets.all(2),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(AppSpacing.radiusMd + 3),
+          border: Border.all(
+            color: _focused ? focusColor : Colors.transparent,
+            width: 2,
+          ),
+        ),
+        child: AnimatedContainer(
+          duration: AppDurations.fast,
+          curve: Curves.easeOutCubic,
+          transform: Matrix4.translationValues(0, _hovered ? -1.5 : 0, 0),
+          decoration: decoration,
+          child: Material(
+            color: Colors.transparent,
             borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-            splashColor: (isPrimary || isDarkSolid || isDarkOutline)
-                ? Colors.white.withValues(alpha: 0.14)
-                : AppColors.electricBlue.withValues(alpha: 0.08),
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: widget.compact ? 14 : 20,
-                vertical: widget.compact ? 9 : 13,
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (widget.icon != null) ...[
-                    Icon(widget.icon, size: widget.compact ? 15 : 17, color: fg),
-                    SizedBox(width: widget.compact ? 7 : 9),
-                  ],
-                  Flexible(
-                    child: Text(
-                      widget.label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.label(color: fg).copyWith(
-                        fontSize: widget.compact ? 13 : 14,
-                      ),
-                    ),
+            child: InkWell(
+              onTap: widget.onPressed,
+              onFocusChange: (focused) => setState(() => _focused = focused),
+              borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+              splashColor: isDarkSurface
+                  ? Colors.white.withValues(alpha: 0.14)
+                  : AppColors.electricBlue.withValues(alpha: 0.08),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: widget.compact ? 40 : 44,
+                ),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: widget.compact ? 14 : 20,
+                    vertical: widget.compact ? 8 : 11,
                   ),
-                  if (widget.trailingIcon != null) ...[
-                    const SizedBox(width: 7),
-                    AnimatedSlide(
-                      offset: Offset(_hovered ? 0.18 : 0, 0),
-                      duration: AppDurations.fast,
-                      child: Icon(
-                        widget.trailingIcon,
-                        size: widget.compact ? 15 : 17,
-                        color: fg,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (widget.icon != null) ...[
+                        Icon(
+                          widget.icon,
+                          size: widget.compact ? 15 : 17,
+                          color: fg,
+                        ),
+                        SizedBox(width: widget.compact ? 7 : 9),
+                      ],
+                      Flexible(
+                        child: Text(
+                          widget.label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.label(color: fg).copyWith(
+                            fontSize: widget.compact ? 13 : 14,
+                          ),
+                        ),
                       ),
-                    ),
-                  ],
-                ],
+                      if (widget.trailingIcon != null) ...[
+                        const SizedBox(width: 7),
+                        AnimatedSlide(
+                          offset: Offset(_hovered ? 0.18 : 0, 0),
+                          duration: AppDurations.fast,
+                          child: Icon(
+                            widget.trailingIcon,
+                            size: widget.compact ? 15 : 17,
+                            color: fg,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
               ),
             ),
           ),

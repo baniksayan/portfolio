@@ -5,6 +5,7 @@ import '../../../core/constants/app_spacing.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/device_frame.dart';
+import '../../../core/widgets/equal_height_grid.dart';
 import '../../../core/widgets/portfolio_image.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../../data/models/ui_showcase_item.dart';
@@ -12,8 +13,8 @@ import '../../../data/sources/asset_availability_service.dart';
 import '../../../shared/widgets/image_lightbox_dialog.dart';
 import '../../../shared/widgets/tag_pill.dart';
 
-/// Dedicated multi-platform UI/UX showcase covering mobile, tablet, desktop,
-/// web, responsive design, before/after redesigns, and Figma-to-Flutter work.
+/// Dedicated multi-platform UI/UX showcase with equal-height cards,
+/// keyboard-accessible filters, and an accessible Before/After comparison slider.
 class UiShowcaseSection extends StatelessWidget {
   const UiShowcaseSection({
     super.key,
@@ -82,12 +83,12 @@ class UiShowcaseSection extends StatelessWidget {
             children: [
               const SectionHeader(
                 eyebrow: 'UI/UX Showcase',
-                title: 'Beyond mobile: tablet, desktop, web, and responsive craft.',
+                title:
+                    'Beyond mobile: tablet, desktop, web, and responsive craft.',
                 subtitle:
-                    'Each visual preserves its native device proportions. ServiceWorks mobile and tablet implementations remain strictly separate. Click any card for full-resolution preview.',
+                    'Each visual preserves its native device proportions. ServiceWorks mobile and tablet implementations remain strictly separate. Select any card for full-resolution preview.',
               ),
               const SizedBox(height: AppSpacing.xl),
-              // Category filter pills
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
@@ -106,32 +107,25 @@ class UiShowcaseSection extends StatelessWidget {
                 child: LayoutBuilder(
                   key: ValueKey<String>(selectedCategory),
                   builder: (context, constraints) {
-                    final int cols = constraints.maxWidth >= 980
-                        ? 2
-                        : 1;
-                    const double gap = 24;
-                    final double cardWidth =
-                        (constraints.maxWidth - gap * (cols - 1)) / cols;
-                    return Wrap(
-                      spacing: gap,
-                      runSpacing: gap,
+                    final int cols = constraints.maxWidth >= 980 ? 2 : 1;
+                    return EqualHeightGrid(
+                      maxColumns: cols,
+                      spacing: 24,
+                      runSpacing: 24,
                       children: [
                         for (int i = 0; i < filtered.length; i++)
-                          SizedBox(
-                            width: cardWidth,
-                            child: _ShowcaseCard(
-                              item: filtered[i],
+                          _ShowcaseCard(
+                            item: filtered[i],
+                            assets: assets,
+                            onOpenLightbox: () => ImageLightboxDialog.show(
+                              context: context,
+                              items: lightboxEntries,
+                              initialIndex: i,
                               assets: assets,
-                              onOpenLightbox: () => ImageLightboxDialog.show(
-                                context: context,
-                                items: lightboxEntries,
-                                initialIndex: i,
-                                assets: assets,
-                              ),
-                              onOpenProject: filtered[i].projectId.isNotEmpty
-                                  ? () => onOpenProject(filtered[i].projectId)
-                                  : null,
                             ),
+                            onOpenProject: filtered[i].projectId.isNotEmpty
+                                ? () => onOpenProject(filtered[i].projectId)
+                                : null,
                           ),
                       ],
                     );
@@ -146,7 +140,7 @@ class UiShowcaseSection extends StatelessWidget {
   }
 }
 
-class _ShowcaseChip extends StatelessWidget {
+class _ShowcaseChip extends StatefulWidget {
   const _ShowcaseChip({
     required this.label,
     required this.selected,
@@ -158,27 +152,48 @@ class _ShowcaseChip extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
+  State<_ShowcaseChip> createState() => _ShowcaseChipState();
+}
+
+class _ShowcaseChipState extends State<_ShowcaseChip> {
+  bool _focused = false;
+
+  @override
   Widget build(BuildContext context) {
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      child: GestureDetector(
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: AppDurations.fast,
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-          decoration: BoxDecoration(
-            color: selected ? AppColors.electricBlue : Colors.white,
-            borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
-            border: Border.all(
-              color: selected ? AppColors.electricBlue : AppColors.lightBorder,
+    return Semantics(
+      button: true,
+      selected: widget.selected,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: widget.onTap,
+          onFocusChange: (f) => setState(() => _focused = f),
+          borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+          child: AnimatedContainer(
+            duration: AppDurations.fast,
+            constraints: const BoxConstraints(minHeight: 38),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: widget.selected ? AppColors.electricBlue : Colors.white,
+              borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+              border: Border.all(
+                color: _focused
+                    ? AppColors.focusRingLight
+                    : widget.selected
+                        ? AppColors.electricBlue
+                        : AppColors.lightBorder,
+                width: _focused ? 2 : 1,
+              ),
             ),
-          ),
-          child: Text(
-            label,
-            style: AppTypography.bodySmall().copyWith(
-              fontSize: 13,
-              fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-              color: selected ? Colors.white : AppColors.lightTextSecondary,
+            child: Text(
+              widget.label,
+              style: AppTypography.bodySmall().copyWith(
+                fontSize: 12.5,
+                fontWeight: widget.selected ? FontWeight.w600 : FontWeight.w500,
+                color: widget.selected
+                    ? Colors.white
+                    : AppColors.lightTextSecondary,
+              ),
             ),
           ),
         ),
@@ -206,11 +221,62 @@ class _ShowcaseCard extends StatefulWidget {
 
 class _ShowcaseCardState extends State<_ShowcaseCard> {
   bool _hovered = false;
+  bool _focused = false;
 
   @override
   Widget build(BuildContext context) {
     final UiShowcaseItem item = widget.item;
     final bool isPortrait = item.aspectRatio < 0.85;
+
+    final Widget previewFrame = Container(
+      height: 290,
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      child: Center(
+        child: item.isBeforeAfter
+            ? FittedBox(
+                fit: BoxFit.contain,
+                child: SizedBox(
+                  width: 400,
+                  child: AspectRatio(
+                    aspectRatio: item.aspectRatio,
+                    child: BeforeAfterSlider(
+                      assets: widget.assets,
+                      beforePath: item.beforeAssetPath ?? item.assetPath,
+                      afterPath: item.afterAssetPath ?? item.assetPath,
+                      beforeLabel: item.beforeLabel,
+                      afterLabel: item.afterLabel,
+                      title: item.title,
+                      recommendedDimensions: item.recommendedDimensions,
+                      compact: true,
+                    ),
+                  ),
+                ),
+              )
+            : FittedBox(
+                fit: BoxFit.contain,
+                child: SizedBox(
+                  width: isPortrait ? 180 : 420,
+                  child: DeviceFrame(
+                    deviceType: item.deviceType,
+                    aspectRatio: item.aspectRatio,
+                    showFrame: true,
+                    child: PortfolioImage(
+                      assets: widget.assets,
+                      assetPath: item.assetPath,
+                      title: isPortrait ? '' : item.projectName,
+                      expectedFilename: item.expectedFilename,
+                      recommendedDimensions: item.recommendedDimensions,
+                      categoryLabel: isPortrait ? null : item.deviceType,
+                      wireframeKind: item.wireframeKind,
+                      aspectRatio: item.aspectRatio,
+                      compact: isPortrait,
+                    ),
+                  ),
+                ),
+              ),
+      ),
+    );
 
     return MouseRegion(
       cursor: SystemMouseCursors.click,
@@ -222,9 +288,12 @@ class _ShowcaseCardState extends State<_ShowcaseCard> {
           color: Colors.white,
           borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
           border: Border.all(
-            color: _hovered
-                ? AppColors.electricBlue.withValues(alpha: 0.42)
-                : AppColors.lightBorder,
+            color: _focused
+                ? AppColors.focusRingLight
+                : _hovered
+                    ? AppColors.electricBlue.withValues(alpha: 0.42)
+                    : AppColors.lightBorder,
+            width: _focused ? 2 : 1,
           ),
           boxShadow: [
             BoxShadow(
@@ -236,65 +305,28 @@ class _ShowcaseCardState extends State<_ShowcaseCard> {
           ],
         ),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            GestureDetector(
-              onTap: widget.onOpenLightbox,
-              child: Container(
-                height: 290,
-                width: double.infinity,
-                padding: const EdgeInsets.all(20),
-                decoration: const BoxDecoration(
-                  color: Color(0xFFF3F6FB),
-                  borderRadius: BorderRadius.vertical(
-                    top: Radius.circular(AppSpacing.radiusLg - 1),
-                  ),
-                ),
-                child: Center(
-                  child: item.isBeforeAfter
-                      ? FittedBox(
-                          fit: BoxFit.contain,
-                          child: SizedBox(
-                            width: 400,
-                            child: AspectRatio(
-                              aspectRatio: item.aspectRatio,
-                              child: BeforeAfterSlider(
-                                assets: widget.assets,
-                                beforePath: item.beforeAssetPath ?? item.assetPath,
-                                afterPath: item.afterAssetPath ?? item.assetPath,
-                                beforeLabel: item.beforeLabel,
-                                afterLabel: item.afterLabel,
-                                title: item.title,
-                                recommendedDimensions: item.recommendedDimensions,
-                                compact: true,
-                              ),
-                            ),
-                          ),
-                        )
-                      : FittedBox(
-                          fit: BoxFit.contain,
-                          child: SizedBox(
-                            width: isPortrait ? 180 : 420,
-                            child: DeviceFrame(
-                              deviceType: item.deviceType,
-                              aspectRatio: item.aspectRatio,
-                              showFrame: true,
-                              child: PortfolioImage(
-                                assets: widget.assets,
-                                assetPath: item.assetPath,
-                                title: item.title,
-                                expectedFilename: item.expectedFilename,
-                                recommendedDimensions: item.recommendedDimensions,
-                                categoryLabel: isPortrait ? null : item.deviceType,
-                                wireframeKind: item.wireframeKind,
-                                aspectRatio: item.aspectRatio,
-                                compact: isPortrait,
-                              ),
-                            ),
-                          ),
-                        ),
-                ),
+            Material(
+              color: const Color(0xFFF3F6FB),
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(AppSpacing.radiusLg - 1),
               ),
+              child: item.isBeforeAfter
+                  ? previewFrame
+                  : Semantics(
+                      button: true,
+                      label: 'Inspect ${item.title} full view',
+                      child: InkWell(
+                        onTap: widget.onOpenLightbox,
+                        onFocusChange: (f) => setState(() => _focused = f),
+                        borderRadius: const BorderRadius.vertical(
+                          top: Radius.circular(AppSpacing.radiusLg - 1),
+                        ),
+                        child: ExcludeSemantics(child: previewFrame),
+                      ),
+                    ),
             ),
             Padding(
               padding: const EdgeInsets.all(AppSpacing.lg),
@@ -312,7 +344,7 @@ class _ShowcaseCardState extends State<_ShowcaseCard> {
                             AppColors.electricBlue.withValues(alpha: 0.08),
                         borderColor:
                             AppColors.electricBlue.withValues(alpha: 0.22),
-                        textColor: AppColors.electricBlue,
+                        textColor: AppColors.electricBlueStrong,
                       ),
                       TagPill(
                         label: '${item.deviceType} · ${item.orientation}',
@@ -321,7 +353,7 @@ class _ShowcaseCardState extends State<_ShowcaseCard> {
                       ),
                       if (item.isConfidential)
                         const TagPill(
-                          label: 'Sanitized Slot',
+                          label: 'Confidential Preview',
                           icon: Icons.lock_outline_rounded,
                           compact: true,
                         ),
@@ -348,9 +380,10 @@ class _ShowcaseCardState extends State<_ShowcaseCard> {
                         style: TextButton.styleFrom(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 10,
-                            vertical: 6,
+                            vertical: 8,
                           ),
-                          foregroundColor: AppColors.electricBlue,
+                          minimumSize: const Size(44, 40),
+                          foregroundColor: AppColors.electricBlueStrong,
                         ),
                         icon: const Icon(Icons.zoom_in_rounded, size: 17),
                         label: const Text('Inspect Full View'),
@@ -361,11 +394,15 @@ class _ShowcaseCardState extends State<_ShowcaseCard> {
                           style: TextButton.styleFrom(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 10,
-                              vertical: 6,
+                              vertical: 8,
                             ),
+                            minimumSize: const Size(44, 40),
                             foregroundColor: AppColors.lightTextSecondary,
                           ),
-                          icon: const Icon(Icons.arrow_outward_rounded, size: 16),
+                          icon: const Icon(
+                            Icons.arrow_outward_rounded,
+                            size: 16,
+                          ),
                           label: Text(item.projectName),
                         ),
                     ],

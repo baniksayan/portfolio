@@ -14,7 +14,7 @@ import '../widgets/gallery_device_selector.dart';
 import '../widgets/project_gallery_view.dart';
 
 /// Deep-linkable reusable case-study page supporting dynamic device galleries,
-/// confidentiality labels, and seamless addition of future projects.
+/// companion repositories, confidentiality labels, and edge-to-edge alignment.
 class ProjectDetailPage extends StatefulWidget {
   const ProjectDetailPage({
     super.key,
@@ -69,13 +69,17 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  'Project not found',
-                  style: AppTypography.sectionTitle(width),
+                Semantics(
+                  header: true,
+                  headingLevel: 1,
+                  child: Text(
+                    'Project not found',
+                    style: AppTypography.sectionTitle(width),
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 Text(
-                  'No project with id "${widget.projectId}" exists in assets/data/projects.json.',
+                  'The requested project could not be found. It may have been moved or renamed.',
                   textAlign: TextAlign.center,
                   style: AppTypography.body(),
                 ),
@@ -106,6 +110,8 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> {
         groups.isEmpty ? 0 : _selectedGroupIndex.clamp(0, groups.length - 1);
 
     final String? repoUrl = project.publicRepositoryUrl;
+    final List<ProjectRepoLink> companionRepos =
+        project.publicCompanionRepositories;
     final String? liveUrl = project.validLiveUrl;
 
     return Title(
@@ -121,7 +127,8 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> {
               // Dark case-study header band
               Container(
                 width: double.infinity,
-                decoration: const BoxDecoration(gradient: AppColors.darkHeroGradient),
+                decoration:
+                    const BoxDecoration(gradient: AppColors.darkHeroGradient),
                 padding: EdgeInsets.fromLTRB(
                   AppBreakpoints.horizontalPadding(width),
                   28,
@@ -134,48 +141,51 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> {
                       maxWidth: AppBreakpoints.maxContentWidth,
                     ),
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        // Top bar
-                        Wrap(
-                          spacing: 12,
-                          runSpacing: 10,
-                          alignment: WrapAlignment.spaceBetween,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            InkWell(
-                              onTap: widget.onBackHome,
-                              borderRadius: BorderRadius.circular(10),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 6,
-                                  vertical: 8,
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    const Icon(
-                                      Icons.arrow_back_rounded,
-                                      size: 18,
-                                      color: AppColors.darkTextPrimary,
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Text(
-                                      'Back to Portfolio',
-                                      style: AppTypography.label(dark: true),
-                                    ),
-                                  ],
+                        // Top bar spread edge-to-edge
+                        SizedBox(
+                          width: double.infinity,
+                          child: Wrap(
+                            spacing: 12,
+                            runSpacing: 10,
+                            alignment: WrapAlignment.spaceBetween,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              InkWell(
+                                onTap: widget.onBackHome,
+                                borderRadius: BorderRadius.circular(10),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 6,
+                                    vertical: 10,
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(
+                                        Icons.arrow_back_rounded,
+                                        size: 18,
+                                        color: AppColors.darkTextPrimary,
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Text(
+                                        'Back to Portfolio',
+                                        style: AppTypography.label(dark: true),
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
-                            ),
-                            Text(
-                              widget.bundle.profile.fullName,
-                              style: AppTypography.monoLabel(
-                                dark: true,
-                                color: AppColors.darkTextMuted,
+                              Text(
+                                widget.bundle.profile.fullName,
+                                style: AppTypography.monoLabel(
+                                  dark: true,
+                                  color: AppColors.darkTextMuted,
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                         const SizedBox(height: AppSpacing.xl),
                         Wrap(
@@ -213,9 +223,13 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> {
                           ],
                         ),
                         const SizedBox(height: AppSpacing.md),
-                        Text(
-                          project.title,
-                          style: AppTypography.pageTitle(width, dark: true),
+                        Semantics(
+                          header: true,
+                          headingLevel: 1,
+                          child: Text(
+                            project.title,
+                            style: AppTypography.pageTitle(width, dark: true),
+                          ),
                         ),
                         const SizedBox(height: AppSpacing.sm),
                         ConstrainedBox(
@@ -228,28 +242,47 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> {
                             ),
                           ),
                         ),
-                        if (repoUrl != null || liveUrl != null) ...[
+                        if (repoUrl != null ||
+                            liveUrl != null ||
+                            companionRepos.isNotEmpty) ...[
                           const SizedBox(height: AppSpacing.lg),
                           Wrap(
                             spacing: 12,
                             runSpacing: 10,
                             children: [
                               if (liveUrl != null)
-                                PortfolioButton(
-                                  label: 'Visit Live Website',
-                                  icon: Icons.open_in_new_rounded,
-                                  onPressed: () =>
-                                      ExternalLinkHelper.openUrl(liveUrl),
+                                Semantics(
+                                  link: true,
+                                  child: PortfolioButton(
+                                    label: 'Visit Live Website',
+                                    icon: Icons.open_in_new_rounded,
+                                    onPressed: () =>
+                                        ExternalLinkHelper.openUrl(liveUrl),
+                                  ),
                                 ),
                               if (repoUrl != null)
-                                PortfolioButton(
-                                  label: 'View Source on GitHub',
-                                  icon: Icons.code_rounded,
-                                  variant: liveUrl != null
-                                      ? PortfolioButtonVariant.darkOutline
-                                      : PortfolioButtonVariant.primary,
-                                  onPressed: () =>
-                                      ExternalLinkHelper.openUrl(repoUrl),
+                                Semantics(
+                                  link: true,
+                                  child: PortfolioButton(
+                                    label: 'View Source on GitHub',
+                                    icon: Icons.code_rounded,
+                                    variant: liveUrl != null
+                                        ? PortfolioButtonVariant.darkOutline
+                                        : PortfolioButtonVariant.primary,
+                                    onPressed: () =>
+                                        ExternalLinkHelper.openUrl(repoUrl),
+                                  ),
+                                ),
+                              for (final ProjectRepoLink comp in companionRepos)
+                                Semantics(
+                                  link: true,
+                                  child: PortfolioButton(
+                                    label: comp.label,
+                                    icon: Icons.code_rounded,
+                                    variant: PortfolioButtonVariant.darkOutline,
+                                    onPressed: () =>
+                                        ExternalLinkHelper.openUrl(comp.url),
+                                  ),
                                 ),
                             ],
                           ),
@@ -271,7 +304,7 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> {
                       maxWidth: AppBreakpoints.maxContentWidth,
                     ),
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         if (project.isConfidential &&
                             project.confidentialityNotice != null) ...[
@@ -291,7 +324,7 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> {
                                 const Icon(
                                   Icons.shield_outlined,
                                   size: 20,
-                                  color: Color(0xFFB45309),
+                                  color: Color(0xFF92400E),
                                 ),
                                 const SizedBox(width: 12),
                                 Expanded(
@@ -308,7 +341,8 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> {
                                       const SizedBox(height: 3),
                                       Text(
                                         project.confidentialityNotice!,
-                                        style: AppTypography.bodySmall().copyWith(
+                                        style:
+                                            AppTypography.bodySmall().copyWith(
                                           color: const Color(0xFF78350F),
                                         ),
                                       ),
@@ -374,9 +408,10 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> {
                                             CrossAxisAlignment.start,
                                         children: [
                                           const Padding(
-                                            padding: EdgeInsets.only(top: 6),
+                                            padding: EdgeInsets.only(top: 4),
                                             child: Icon(
-                                              Icons.check_circle_outline_rounded,
+                                              Icons
+                                                  .check_circle_outline_rounded,
                                               size: 16,
                                               color: AppColors.electricBlue,
                                             ),
@@ -385,7 +420,8 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> {
                                           Expanded(
                                             child: Text(
                                               h,
-                                              style: AppTypography.body(size: 14.5),
+                                              style:
+                                                  AppTypography.body(size: 14.5),
                                             ),
                                           ),
                                         ],
@@ -447,7 +483,8 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> {
                                     spacing: 6,
                                     runSpacing: 6,
                                     children: [
-                                      for (final String t in project.technologies)
+                                      for (final String t
+                                          in project.technologies)
                                         TagPill(
                                           label: t,
                                           compact: true,
@@ -507,55 +544,67 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> {
                           const SizedBox(height: AppSpacing.xxxl),
                           const Divider(color: AppColors.lightBorder, height: 1),
                           const SizedBox(height: AppSpacing.xxl),
-                          Wrap(
-                            alignment: WrapAlignment.spaceBetween,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            spacing: 16,
-                            runSpacing: 14,
-                            children: [
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'SCREENSHOT GALLERIES',
-                                    style: AppTypography.monoLabel(),
-                                  ),
-                                  const SizedBox(height: 6),
-                                  Text(
-                                    groups.length > 1
-                                        ? 'Separate platform showcases'
-                                        : groups.first.label,
-                                    style: AppTypography.sectionTitle(width)
-                                        .copyWith(fontSize: width >= 600 ? 28 : 24),
-                                  ),
-                                ],
-                              ),
-                              Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    'Device frames',
-                                    style: AppTypography.bodySmall(),
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Switch.adaptive(
-                                    value: _showDeviceFrames,
-                                    onChanged: (value) => setState(
-                                      () => _showDeviceFrames = value,
+                          SizedBox(
+                            width: double.infinity,
+                            child: Wrap(
+                              alignment: WrapAlignment.spaceBetween,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              spacing: 16,
+                              runSpacing: 14,
+                              children: [
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'SCREENSHOT GALLERIES',
+                                      style: AppTypography.monoLabel(),
                                     ),
-                                    activeThumbColor: AppColors.electricBlue,
-                                  ),
-                                ],
-                              ),
-                            ],
+                                    const SizedBox(height: 6),
+                                    Semantics(
+                                      header: true,
+                                      headingLevel: 2,
+                                      child: Text(
+                                        groups.length > 1
+                                            ? 'Separate platform showcases'
+                                            : groups.first.label,
+                                        style: AppTypography.sectionTitle(width)
+                                            .copyWith(
+                                          fontSize: width >= 600 ? 28 : 24,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      'Device frames',
+                                      style: AppTypography.bodySmall(),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Switch.adaptive(
+                                      value: _showDeviceFrames,
+                                      onChanged: (value) => setState(
+                                        () => _showDeviceFrames = value,
+                                      ),
+                                      activeThumbColor: AppColors.electricBlue,
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
                           ),
                           if (groups.length > 1) ...[
                             const SizedBox(height: AppSpacing.lg),
-                            GalleryDeviceSelector(
-                              groups: groups,
-                              selectedIndex: safeIndex,
-                              onSelected: (index) => setState(
-                                () => _selectedGroupIndex = index,
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: GalleryDeviceSelector(
+                                groups: groups,
+                                selectedIndex: safeIndex,
+                                onSelected: (index) => setState(
+                                  () => _selectedGroupIndex = index,
+                                ),
                               ),
                             ),
                           ],
@@ -575,32 +624,35 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> {
                             ),
                           ),
                         ],
-                        // Prev / Next navigation
+                        // Prev / Next navigation spread cleanly edge-to-edge
                         const SizedBox(height: AppSpacing.xxxl),
                         const Divider(color: AppColors.lightBorder, height: 1),
                         const SizedBox(height: AppSpacing.xl),
-                        Wrap(
-                          alignment: WrapAlignment.spaceBetween,
-                          runSpacing: 12,
-                          spacing: 12,
-                          children: [
-                            if (prevProject != null)
-                              PortfolioButton(
-                                label: '← ${prevProject.title}',
-                                variant: PortfolioButtonVariant.lightOutline,
-                                onPressed: () =>
-                                    widget.onOpenProject(prevProject.id),
-                              )
-                            else
-                              const SizedBox.shrink(),
-                            if (nextProject != null)
-                              PortfolioButton(
-                                label: '${nextProject.title} →',
-                                variant: PortfolioButtonVariant.darkSolid,
-                                onPressed: () =>
-                                    widget.onOpenProject(nextProject.id),
-                              ),
-                          ],
+                        SizedBox(
+                          width: double.infinity,
+                          child: Wrap(
+                            alignment: WrapAlignment.spaceBetween,
+                            runSpacing: 12,
+                            spacing: 12,
+                            children: [
+                              if (prevProject != null)
+                                PortfolioButton(
+                                  label: '← ${prevProject.title}',
+                                  variant: PortfolioButtonVariant.lightOutline,
+                                  onPressed: () =>
+                                      widget.onOpenProject(prevProject.id),
+                                )
+                              else
+                                const SizedBox.shrink(),
+                              if (nextProject != null)
+                                PortfolioButton(
+                                  label: '${nextProject.title} →',
+                                  variant: PortfolioButtonVariant.darkSolid,
+                                  onPressed: () =>
+                                      widget.onOpenProject(nextProject.id),
+                                ),
+                            ],
+                          ),
                         ),
                       ],
                     ),

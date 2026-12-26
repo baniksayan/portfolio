@@ -9,6 +9,7 @@ import '../../../core/utils/external_link_helper.dart';
 import '../../../core/widgets/animated_section_reveal.dart';
 import '../../../data/models/profile_data.dart';
 import '../../../data/sources/asset_availability_service.dart';
+import '../../../shared/widgets/linkedin_icon.dart';
 import '../../../shared/widgets/primary_button.dart';
 import 'animated_role_text.dart';
 import 'hero_visual_composition.dart';
@@ -36,8 +37,6 @@ class HeroSection extends StatelessWidget {
     final Size size = MediaQuery.sizeOf(context);
     final double width = size.width;
     final bool wide = width >= 980;
-    final String expShort =
-        ExperienceCalculator.formatShort(profile.experienceStartDate);
     final String expLabel =
         ExperienceCalculator.formatLabel(profile.experienceStartDate);
 
@@ -46,7 +45,6 @@ class HeroSection extends StatelessWidget {
       decoration: const BoxDecoration(gradient: AppColors.darkHeroGradient),
       child: Stack(
         children: [
-          // Restrained ambient radial light (cached in its own GPU layer)
           Positioned.fill(
             child: IgnorePointer(
               child: RepaintBoundary(
@@ -54,7 +52,6 @@ class HeroSection extends StatelessWidget {
               ),
             ),
           ),
-          // Foreground content
           Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(
@@ -93,7 +90,7 @@ class HeroSection extends StatelessWidget {
                                 child: HeroVisualComposition(
                                   profile: profile,
                                   assets: assets,
-                                  experienceBadge: '$expShort experience',
+                                  experienceBadge: '$expLabel experience',
                                 ),
                               ),
                             ),
@@ -114,11 +111,12 @@ class HeroSection extends StatelessWidget {
                           const SizedBox(height: 48),
                           Center(
                             child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 12),
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 12),
                               child: HeroVisualComposition(
                                 profile: profile,
                                 assets: assets,
-                                experienceBadge: '$expShort experience',
+                                experienceBadge: '$expLabel experience',
                               ),
                             ),
                           ),
@@ -152,18 +150,25 @@ class _HeroCopy extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final String safeSubtitle =
+        profile.heroSubtitle.replaceAll('UI/UX', 'UI\u2060/\u2060UX');
+    final List<String> safeRoles = profile.animatedRoles
+        .map((r) => r.replaceAll('UI/UX', 'UI\u2060/\u2060UX'))
+        .toList(growable: false);
+
     return AnimatedSectionReveal(
       offsetY: 16,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Status & location meta bar
+          // Status & location meta bar (wraps cleanly on 320px with zero truncation)
           Wrap(
             spacing: 10,
             runSpacing: 8,
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
                   color: AppColors.electricBlue.withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
@@ -185,24 +190,26 @@ class _HeroCopy extends StatelessWidget {
                     const SizedBox(width: 8),
                     Flexible(
                       child: Text(
-                        '$experienceLabel Experience · Since Jun 2025',
-                        overflow: TextOverflow.ellipsis,
+                        '$experienceLabel experience · Since Jun\u00A02025',
+                        softWrap: true,
                         style: AppTypography.monoLabel(
                           dark: true,
                           color: AppColors.darkTextPrimary,
                           size: 11,
-                        ).copyWith(letterSpacing: 0.3),
+                        ).copyWith(letterSpacing: 0.2),
                       ),
                     ),
                   ],
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: 0.05),
                   borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+                  border:
+                      Border.all(color: Colors.white.withValues(alpha: 0.12)),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -216,7 +223,6 @@ class _HeroCopy extends StatelessWidget {
                     Flexible(
                       child: Text(
                         profile.location,
-                        overflow: TextOverflow.ellipsis,
                         style: AppTypography.bodySmall(dark: true).copyWith(
                           fontSize: 12,
                           color: AppColors.darkTextSecondary,
@@ -230,20 +236,24 @@ class _HeroCopy extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.lg),
           AnimatedRoleText(
-            roles: profile.animatedRoles,
+            roles: safeRoles,
             fontSize: viewportWidth >= 600 ? 15 : 13.5,
           ),
           const SizedBox(height: AppSpacing.sm),
-          // Expressive hero display headline
-          Text(
-            profile.heroHeadline,
-            style: AppTypography.heroDisplay(viewportWidth),
+          // Semantic H1 display headline
+          Semantics(
+            header: true,
+            headingLevel: 1,
+            child: Text(
+              profile.heroHeadline,
+              style: AppTypography.heroDisplay(viewportWidth),
+            ),
           ),
           const SizedBox(height: AppSpacing.md + 4),
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 620),
             child: Text(
-              profile.heroSubtitle,
+              safeSubtitle,
               style: AppTypography.bodyLarge(dark: true).copyWith(
                 fontSize: viewportWidth >= 600 ? 18 : 16,
                 color: AppColors.darkTextSecondary,
@@ -253,8 +263,8 @@ class _HeroCopy extends StatelessWidget {
           const SizedBox(height: AppSpacing.xl),
           // Primary CTAs
           Wrap(
-            spacing: 12,
-            runSpacing: 12,
+            spacing: 10,
+            runSpacing: 10,
             children: [
               PortfolioButton(
                 label: 'Explore My Work',
@@ -275,24 +285,31 @@ class _HeroCopy extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.xl),
-          // Social & email strip
+          const SizedBox(height: AppSpacing.lg),
+          // Social & email strip (>= 44px hit height & semantic links)
           Wrap(
-            spacing: 20,
-            runSpacing: 10,
+            spacing: 14,
+            runSpacing: 4,
             children: [
               _HeroSocialLink(
-                icon: Icons.code_rounded,
+                icon: const Icon(Icons.code_rounded, size: 17),
                 label: 'GitHub',
                 onTap: () => ExternalLinkHelper.openUrl(profile.githubUrl),
               ),
               _HeroSocialLink(
-                icon: Icons.work_outline_rounded,
+                icon: const LinkedInGlyph(
+                  color: AppColors.darkTextMuted,
+                  size: 16,
+                ),
+                hoverIcon: const LinkedInGlyph(
+                  color: Colors.white,
+                  size: 16,
+                ),
                 label: 'LinkedIn',
                 onTap: () => ExternalLinkHelper.openUrl(profile.linkedinUrl),
               ),
               _HeroSocialLink(
-                icon: Icons.alternate_email_rounded,
+                icon: const Icon(Icons.alternate_email_rounded, size: 17),
                 label: profile.email,
                 onTap: () => ExternalLinkHelper.openEmail(
                   address: profile.email,
@@ -312,9 +329,11 @@ class _HeroSocialLink extends StatefulWidget {
     required this.icon,
     required this.label,
     required this.onTap,
+    this.hoverIcon,
   });
 
-  final IconData icon;
+  final Widget icon;
+  final Widget? hoverIcon;
   final String label;
   final VoidCallback onTap;
 
@@ -324,33 +343,58 @@ class _HeroSocialLink extends StatefulWidget {
 
 class _HeroSocialLinkState extends State<_HeroSocialLink> {
   bool _hovered = false;
+  bool _focused = false;
 
   @override
   Widget build(BuildContext context) {
     final Color color =
-        _hovered ? Colors.white : AppColors.darkTextMuted;
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      onEnter: (_) => setState(() => _hovered = true),
-      onExit: (_) => setState(() => _hovered = false),
-      child: InkWell(
-        onTap: widget.onTap,
-        borderRadius: BorderRadius.circular(8),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(widget.icon, size: 16, color: color),
-              const SizedBox(width: 7),
-              Text(
-                widget.label,
-                style: AppTypography.bodySmall(dark: true).copyWith(
-                  color: color,
-                  fontWeight: FontWeight.w500,
-                ),
+        (_hovered || _focused) ? Colors.white : AppColors.darkTextMuted;
+    return Semantics(
+      link: true,
+      button: false,
+      label: widget.label,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        onEnter: (_) => setState(() => _hovered = true),
+        onExit: (_) => setState(() => _hovered = false),
+        child: InkWell(
+          onTap: widget.onTap,
+          onFocusChange: (focused) => setState(() => _focused = focused),
+          borderRadius: BorderRadius.circular(8),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 44),
+            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(
+                color: _focused ? AppColors.focusRingDark : Colors.transparent,
+                width: 1.5,
               ),
-            ],
+            ),
+            child: ExcludeSemantics(
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconTheme(
+                    data: IconThemeData(color: color, size: 17),
+                    child: (_hovered || _focused) && widget.hoverIcon != null
+                        ? widget.hoverIcon!
+                        : widget.icon,
+                  ),
+                  const SizedBox(width: 7),
+                  Flexible(
+                    child: Text(
+                      widget.label,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.bodySmall(dark: true).copyWith(
+                        color: color,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ),
@@ -361,7 +405,6 @@ class _HeroSocialLinkState extends State<_HeroSocialLink> {
 class _HeroBackdropPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
-    // Subtle electric blue radial bloom (top right)
     final Paint bloomRight = Paint()
       ..shader = RadialGradient(
         colors: [
@@ -376,7 +419,6 @@ class _HeroBackdropPainter extends CustomPainter {
       );
     canvas.drawRect(Offset.zero & size, bloomRight);
 
-    // Subtle indigo haze (bottom left)
     final Paint bloomLeft = Paint()
       ..shader = RadialGradient(
         colors: [
@@ -391,7 +433,6 @@ class _HeroBackdropPainter extends CustomPainter {
       );
     canvas.drawRect(Offset.zero & size, bloomLeft);
 
-    // Minimalist dot matrix
     final Paint dotPaint = Paint()
       ..color = Colors.white.withValues(alpha: 0.045);
     const double gap = 36;

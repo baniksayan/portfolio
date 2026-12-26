@@ -63,6 +63,7 @@ class ExperienceSection extends StatelessWidget {
                       .where((p) => items[i].associatedProjectIds.contains(p.id))
                       .toList(growable: false),
                   isLast: i == items.length - 1,
+                  showTimelineRail: items.length > 1,
                   onOpenProject: onOpenProject,
                 ),
             ],
@@ -78,6 +79,7 @@ class _ExperienceTimelineCard extends StatelessWidget {
     required this.item,
     required this.projects,
     required this.isLast,
+    required this.showTimelineRail,
     required this.onOpenProject,
     this.durationSuffix,
   });
@@ -85,6 +87,7 @@ class _ExperienceTimelineCard extends StatelessWidget {
   final ExperienceItem item;
   final List<Project> projects;
   final bool isLast;
+  final bool showTimelineRail;
   final String? durationSuffix;
   final ValueChanged<String> onOpenProject;
 
@@ -276,7 +279,7 @@ class _ExperienceTimelineCard extends StatelessWidget {
       ),
     );
 
-    if (compact) {
+    if (compact || !showTimelineRail) {
       return Padding(
         padding: EdgeInsets.only(bottom: isLast ? 0 : AppSpacing.xl),
         child: card,

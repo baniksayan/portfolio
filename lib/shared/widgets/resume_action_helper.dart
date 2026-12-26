@@ -12,8 +12,8 @@ import '../../data/sources/asset_availability_service.dart';
 import 'primary_button.dart';
 
 /// Triggers genuine PDF download when `assets/documents/sayan_banik_resume.pdf`
-/// exists in the bundle; otherwise opens an honest dialog with upload instructions
-/// and a direct email request button.
+/// exists in the bundle; otherwise opens a polished recruiter-facing dialog
+/// offering an email request or LinkedIn profile link without leaking internal paths.
 Future<void> handleResumeDownload({
   required BuildContext context,
   required ProfileData profile,
@@ -41,16 +41,14 @@ Future<void> handleResumeDownload({
         return;
       }
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
+        const SnackBar(
           behavior: SnackBarBehavior.floating,
-          content: Text(
-            'Resume found at ${profile.resumeAssetPath}. Browser download runs on web builds.',
-          ),
+          content: Text('Resume PDF download is supported in web browsers.'),
         ),
       );
       return;
     } catch (_) {
-      // Fall through to honest unavailable modal.
+      // Fall through to clean visitor-facing request modal.
     }
   }
 
@@ -58,98 +56,109 @@ Future<void> handleResumeDownload({
   await showDialog<void>(
     context: context,
     builder: (dialogContext) {
-      return Dialog(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 460),
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.xl),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: AppColors.electricBlue.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(12),
+      return CallbackShortcuts(
+        bindings: <ShortcutActivator, VoidCallback>{
+          const SingleActivator(LogicalKeyboardKey.escape): () =>
+              Navigator.of(dialogContext).pop(),
+        },
+        child: Focus(
+          autofocus: true,
+          child: Semantics(
+            scopesRoute: true,
+            namesRoute: true,
+            explicitChildNodes: true,
+            label: 'Request latest resume dialog',
+            child: Dialog(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 540),
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.xl),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color:
+                                  AppColors.electricBlue.withValues(alpha: 0.1),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: const Icon(
+                              Icons.description_outlined,
+                              color: AppColors.electricBlue,
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.sm),
+                          Expanded(
+                            child: Text(
+                              'Request Latest Resume',
+                              style: AppTypography.cardTitle(size: 19),
+                            ),
+                          ),
+                          IconButton(
+                            onPressed: () => Navigator.of(dialogContext).pop(),
+                            icon: const Icon(Icons.close),
+                            tooltip: 'Close',
+                          ),
+                        ],
                       ),
-                      child: const Icon(
-                        Icons.description_outlined,
-                        color: AppColors.electricBlue,
+                      const SizedBox(height: AppSpacing.md),
+                      Text(
+                        'My latest resume PDF is available on request. Email me directly and I will gladly share an up-to-date copy, or view my full experience on LinkedIn.',
+                        style: AppTypography.body(size: 14.5),
                       ),
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Expanded(
-                      child: Text(
-                        'Resume PDF Pending Upload',
-                        style: AppTypography.cardTitle(size: 18),
+                      if (kDebugMode) ...[
+                        const SizedBox(height: AppSpacing.sm),
+                        Text(
+                          'Debug: place PDF at ${profile.resumeAssetPath}',
+                          style: AppTypography.monoLabel(
+                            color: AppColors.lightTextMuted,
+                            size: 10.5,
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: AppSpacing.lg),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          PortfolioButton(
+                            label: 'Request via Email',
+                            icon: Icons.mail_outline,
+                            compact: true,
+                            onPressed: () {
+                              ExternalLinkHelper.openEmail(
+                                address: profile.email,
+                                subject: 'Resume Request — ${profile.fullName}',
+                              );
+                              Navigator.of(dialogContext).pop();
+                            },
+                          ),
+                          PortfolioButton(
+                            label: 'View LinkedIn',
+                            icon: Icons.open_in_new_rounded,
+                            variant: PortfolioButtonVariant.lightOutline,
+                            compact: true,
+                            onPressed: () {
+                              ExternalLinkHelper.openUrl(profile.linkedinUrl);
+                              Navigator.of(dialogContext).pop();
+                            },
+                          ),
+                          PortfolioButton(
+                            label: 'Close',
+                            variant: PortfolioButtonVariant.lightOutline,
+                            compact: true,
+                            onPressed: () => Navigator.of(dialogContext).pop(),
+                          ),
+                        ],
                       ),
-                    ),
-                    IconButton(
-                      onPressed: () => Navigator.of(dialogContext).pop(),
-                      icon: const Icon(Icons.close),
-                      tooltip: 'Close',
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.md),
-                Text(
-                  'No resume PDF has been bundled yet. To enable one-click downloads, place your latest PDF at:',
-                  style: AppTypography.body(size: 14.5),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 10,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.lightBgMuted,
-                    borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
-                    border: Border.all(color: AppColors.lightBorder),
-                  ),
-                  child: SelectableText(
-                    profile.resumeAssetPath,
-                    style: AppTypography.monoLabel(
-                      color: AppColors.lightTextPrimary,
-                      size: 12,
-                    ).copyWith(letterSpacing: 0.1),
+                    ],
                   ),
                 ),
-                const SizedBox(height: AppSpacing.sm),
-                Text(
-                  'Then rebuild and deploy (see docs/UPDATING_RESUME.md). Visitors can also request a copy directly via email.',
-                  style: AppTypography.bodySmall(),
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                Wrap(
-                  spacing: AppSpacing.sm,
-                  runSpacing: AppSpacing.sm,
-                  children: [
-                    PortfolioButton(
-                      label: 'Request via Email',
-                      icon: Icons.mail_outline,
-                      compact: true,
-                      onPressed: () {
-                        ExternalLinkHelper.openEmail(
-                          address: profile.email,
-                          subject: 'Resume Request — ${profile.fullName}',
-                        );
-                        Navigator.of(dialogContext).pop();
-                      },
-                    ),
-                    PortfolioButton(
-                      label: 'Close',
-                      variant: PortfolioButtonVariant.lightOutline,
-                      compact: true,
-                      onPressed: () => Navigator.of(dialogContext).pop(),
-                    ),
-                  ],
-                ),
-              ],
+              ),
             ),
           ),
         ),

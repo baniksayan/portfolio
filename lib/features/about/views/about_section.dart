@@ -5,14 +5,15 @@ import '../../../core/constants/app_spacing.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/experience_calculator.dart';
-import '../../../core/widgets/portfolio_image.dart';
+import '../../../core/widgets/equal_height_grid.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../../data/models/profile_data.dart';
 import '../../../data/sources/asset_availability_service.dart';
 import '../../../shared/widgets/tag_pill.dart';
 
 /// Editorial light-mode About section presenting narrative, technical interests,
-/// development philosophy, optional 16:9 secondary image, and career timeline.
+/// equal-height philosophy cards, career timeline, and an optional photo slot
+/// (showing an intentional engineering snapshot card when no photo is bundled).
 class AboutSection extends StatelessWidget {
   const AboutSection({
     super.key,
@@ -47,9 +48,10 @@ class AboutSection extends StatelessWidget {
             children: [
               const SectionHeader(
                 eyebrow: 'About Me',
-                title: 'Engineering thoughtful interfaces across every screen size.',
+                title:
+                    'Engineering thoughtful interfaces across every screen size.',
                 subtitle:
-                    'Combining Flutter architecture discipline with meticulous UI/UX implementation across mobile, tablet, and web products.',
+                    'Combining Flutter architecture discipline with meticulous UI\u2060/\u2060UX implementation across mobile, tablet, and web products.',
               ),
               const SizedBox(height: AppSpacing.xxl),
               if (wide)
@@ -85,7 +87,6 @@ class AboutSection extends StatelessWidget {
                   ],
                 ),
               const SizedBox(height: AppSpacing.xxl),
-              // Development philosophy cards
               Text(
                 'DEVELOPMENT PHILOSOPHY',
                 style: AppTypography.monoLabel(
@@ -100,20 +101,17 @@ class AboutSection extends StatelessWidget {
                       : constraints.maxWidth >= 600
                           ? 2
                           : 1;
-                  const double spacing = 16;
-                  final double cardWidth =
-                      (constraints.maxWidth - spacing * (cols - 1)) / cols;
-                  return Wrap(
-                    spacing: spacing,
-                    runSpacing: spacing,
+                  return EqualHeightGrid(
+                    maxColumns: cols,
+                    spacing: 16,
+                    runSpacing: 16,
                     children: [
-                      for (int i = 0; i < profile.developmentPhilosophy.length; i++)
-                        SizedBox(
-                          width: cardWidth,
-                          child: _PhilosophyCard(
-                            index: '0${i + 1}',
-                            text: profile.developmentPhilosophy[i],
-                          ),
+                      for (int i = 0;
+                          i < profile.developmentPhilosophy.length;
+                          i++)
+                        _PhilosophyCard(
+                          index: '0${i + 1}',
+                          text: profile.developmentPhilosophy[i],
                         ),
                     ],
                   );
@@ -188,23 +186,68 @@ class _AboutVisualAndTimeline extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool hasAboutPhoto = assets.exists(profile.aboutImageAssetPath);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        AspectRatio(
-          aspectRatio: 16 / 9,
-          child: PortfolioImage(
-            assets: assets,
-            assetPath: profile.aboutImageAssetPath,
-            title: 'Optional Workspace / Studio Photo',
-            expectedFilename: profile.aboutImageAssetPath.split('/').last,
-            recommendedDimensions: '1600 × 900 px',
-            categoryLabel: 'About · Optional',
-            wireframeKind: 'editorial_web',
+        if (hasAboutPhoto)
+          AspectRatio(
             aspectRatio: 16 / 9,
-            borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+              child: Image.asset(
+                profile.aboutImageAssetPath,
+                fit: BoxFit.cover,
+                semanticLabel: '${profile.fullName} workspace',
+              ),
+            ),
+          )
+        else
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            decoration: BoxDecoration(
+              gradient: AppColors.darkHeroGradient,
+              borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+              border: Border.all(color: AppColors.darkBorder),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'AT A GLANCE',
+                  style: AppTypography.monoLabel(
+                    dark: true,
+                    color: AppColors.electricBlueLight,
+                    size: 11,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.sm + 2),
+                Wrap(
+                  spacing: 16,
+                  runSpacing: 12,
+                  children: [
+                    _QuickFact(
+                      icon: Icons.location_on_outlined,
+                      label: 'Based in',
+                      value: profile.location,
+                    ),
+                    const _QuickFact(
+                      icon: Icons.devices_rounded,
+                      label: 'Platforms',
+                      value: 'Mobile · Tablet · Web · Desktop',
+                    ),
+                    const _QuickFact(
+                      icon: Icons.layers_outlined,
+                      label: 'Core Focus',
+                      value: 'Flutter UI\u2060/\u2060UX & MVVM',
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
-        ),
         const SizedBox(height: AppSpacing.lg),
         Container(
           padding: const EdgeInsets.all(AppSpacing.lg),
@@ -216,29 +259,32 @@ class _AboutVisualAndTimeline extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 8,
-                runSpacing: 6,
-                children: [
-                  Text(
-                    'CAREER TIMELINE',
-                    style: AppTypography.monoLabel(
-                      color: AppColors.lightTextMuted,
+              SizedBox(
+                width: double.infinity,
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
+                    Text(
+                      'CAREER TIMELINE',
+                      style: AppTypography.monoLabel(
+                        color: AppColors.lightTextMuted,
+                      ),
                     ),
-                  ),
-                  TagPill(
-                    label: expExact,
-                    mono: true,
-                    compact: true,
-                    backgroundColor:
-                        AppColors.electricBlue.withValues(alpha: 0.08),
-                    borderColor:
-                        AppColors.electricBlue.withValues(alpha: 0.25),
-                    textColor: AppColors.electricBlue,
-                  ),
-                ],
+                    TagPill(
+                      label: expExact,
+                      mono: true,
+                      compact: true,
+                      backgroundColor:
+                          AppColors.electricBlue.withValues(alpha: 0.08),
+                      borderColor:
+                          AppColors.electricBlue.withValues(alpha: 0.25),
+                      textColor: AppColors.electricBlueStrong,
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: AppSpacing.md),
               for (int i = 0; i < profile.careerTimeline.length; i++)
@@ -246,6 +292,60 @@ class _AboutVisualAndTimeline extends StatelessWidget {
                   milestone: profile.careerTimeline[i],
                   isLast: i == profile.careerTimeline.length - 1,
                 ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _QuickFact extends StatelessWidget {
+  const _QuickFact({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
+
+  final IconData icon;
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 34,
+          height: 34,
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(9),
+          ),
+          child: Icon(icon, size: 17, color: AppColors.electricBlueLight),
+        ),
+        const SizedBox(width: 10),
+        Flexible(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                label,
+                style: AppTypography.monoLabel(
+                  dark: true,
+                  color: AppColors.darkTextMuted,
+                  size: 10,
+                ),
+              ),
+              Text(
+                value,
+                style: AppTypography.label(
+                  dark: true,
+                  color: AppColors.darkTextPrimary,
+                ).copyWith(fontSize: 13.5),
+              ),
             ],
           ),
         ),
@@ -304,7 +404,7 @@ class _TimelineRow extends StatelessWidget {
                   Text(
                     milestone.period,
                     style: AppTypography.monoLabel(
-                      color: AppColors.electricBlue,
+                      color: AppColors.electricBlueStrong,
                       size: 11,
                     ),
                   ),
@@ -352,7 +452,7 @@ class _PhilosophyCard extends StatelessWidget {
           Text(
             index,
             style: AppTypography.monoLabel(
-              color: AppColors.electricBlue,
+              color: AppColors.electricBlueStrong,
               size: 12,
             ),
           ),

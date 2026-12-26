@@ -9,7 +9,8 @@ import '../../../data/models/project.dart';
 import '../../../data/sources/asset_availability_service.dart';
 import '../../../shared/widgets/tag_pill.dart';
 
-/// Reusable card displaying any project from `assets/data/projects.json`.
+/// Reusable equal-height, keyboard-focusable card displaying any project from
+/// `assets/data/projects.json`.
 class ProjectCard extends StatefulWidget {
   const ProjectCard({
     super.key,
@@ -28,6 +29,7 @@ class ProjectCard extends StatefulWidget {
 
 class _ProjectCardState extends State<ProjectCard> {
   bool _hovered = false;
+  bool _focused = false;
 
   Color _accentColor() {
     final String? hex = widget.project.accentHex;
@@ -35,7 +37,8 @@ class _ProjectCardState extends State<ProjectCard> {
     final String clean = hex.replaceFirst('#', '');
     final int? parsed = int.tryParse(clean, radix: 16);
     if (parsed == null) return AppColors.electricBlue;
-    return Color(clean.length == 6 ? 0xFF000000 | parsed : parsed);
+    final Color raw = Color(clean.length == 6 ? 0xFF000000 | parsed : parsed);
+    return AppColors.readableAccent(raw, dark: false);
   }
 
   @override
@@ -44,240 +47,301 @@ class _ProjectCardState extends State<ProjectCard> {
     final Color accent = _accentColor();
     final String? repoUrl = p.publicRepositoryUrl;
     final String? liveUrl = p.validLiveUrl;
-    final List<String> previewTech = p.technologies.take(4).toList(growable: false);
+    final List<String> previewTech =
+        p.technologies.take(4).toList(growable: false);
     final int extraTech = p.technologies.length - previewTech.length;
+    final bool hasHighlight = _hovered || _focused;
 
     return MouseRegion(
       cursor: SystemMouseCursors.click,
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
-      child: GestureDetector(
-        onTap: widget.onTap,
-        child: AnimatedContainer(
-          duration: AppDurations.fast,
-          curve: Curves.easeOutCubic,
-          transform: Matrix4.translationValues(0, _hovered ? -4 : 0, 0),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-            border: Border.all(
-              color: _hovered
-                  ? accent.withValues(alpha: 0.45)
-                  : AppColors.lightBorder,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: const Color(0xFF0F172A)
-                    .withValues(alpha: _hovered ? 0.10 : 0.04),
-                blurRadius: _hovered ? 28 : 16,
-                offset: Offset(0, _hovered ? 12 : 6),
-              ),
-            ],
+      child: AnimatedContainer(
+        duration: AppDurations.fast,
+        curve: Curves.easeOutCubic,
+        transform: Matrix4.translationValues(0, _hovered ? -4 : 0, 0),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+          border: Border.all(
+            color: _focused
+                ? AppColors.focusRingLight
+                : hasHighlight
+                    ? accent.withValues(alpha: 0.45)
+                    : AppColors.lightBorder,
+            width: _focused ? 2 : 1,
           ),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF0F172A)
+                  .withValues(alpha: hasHighlight ? 0.10 : 0.04),
+              blurRadius: hasHighlight ? 28 : 16,
+              offset: Offset(0, hasHighlight ? 12 : 6),
+            ),
+          ],
+        ),
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(AppSpacing.radiusLg - 1),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(AppSpacing.radiusLg - 1),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                // Preview frame (always uniform 16:10 crop window; portrait covers render inside cleanly centered)
-                AspectRatio(
-                  aspectRatio: 16 / 10,
-                  child: Container(
-                    color: const Color(0xFFF3F6FB),
-                    padding: const EdgeInsets.all(14),
-                    child: AnimatedScale(
-                      scale: _hovered ? 1.03 : 1.0,
-                      duration: AppDurations.normal,
-                      curve: Curves.easeOutCubic,
-                      child: p.cover.aspectRatio < 0.85
-                          ? Center(
-                              child: AspectRatio(
-                                aspectRatio: p.cover.aspectRatio.clamp(0.42, 0.7),
-                                child: PortfolioImage(
-                                  assets: widget.assets,
-                                  assetPath: p.cover.assetPath,
-                                  title: p.title,
-                                  expectedFilename: p.cover.expectedFilename,
-                                  recommendedDimensions:
-                                      p.cover.recommendedDimensions,
-                                  wireframeKind: p.cover.wireframeKind,
-                                  aspectRatio: p.cover.aspectRatio,
-                                  accentColor: accent,
-                                  compact: true,
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                              ),
-                            )
-                          : PortfolioImage(
-                              assets: widget.assets,
-                              assetPath: p.cover.assetPath,
-                              title: p.cover.title,
-                              expectedFilename: p.cover.expectedFilename,
-                              recommendedDimensions:
-                                  p.cover.recommendedDimensions,
-                              categoryLabel: p.isConfidential
-                                  ? 'Confidential'
-                                  : p.category,
-                              wireframeKind: p.cover.wireframeKind,
-                              aspectRatio: p.cover.aspectRatio,
-                              accentColor: accent,
-                              borderRadius: BorderRadius.circular(10),
+                // Main clickable case-study area
+                InkWell(
+                    onTap: widget.onTap,
+                    onFocusChange: (f) => setState(() => _focused = f),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        AspectRatio(
+                          aspectRatio: 16 / 10,
+                          child: Container(
+                            color: const Color(0xFFF3F6FB),
+                            padding: const EdgeInsets.all(14),
+                            child: AnimatedScale(
+                              scale: _hovered ? 1.03 : 1.0,
+                              duration: AppDurations.normal,
+                              curve: Curves.easeOutCubic,
+                              child: p.cover.aspectRatio < 0.85
+                                  ? Center(
+                                      child: AspectRatio(
+                                        aspectRatio:
+                                            p.cover.aspectRatio.clamp(0.44, 0.7),
+                                        child: PortfolioImage(
+                                          assets: widget.assets,
+                                          assetPath: p.cover.assetPath,
+                                          title: '',
+                                          expectedFilename:
+                                              p.cover.expectedFilename,
+                                          recommendedDimensions:
+                                              p.cover.recommendedDimensions,
+                                          wireframeKind: p.cover.wireframeKind,
+                                          aspectRatio: p.cover.aspectRatio,
+                                          accentColor: accent,
+                                          compact: true,
+                                          borderRadius:
+                                              BorderRadius.circular(12),
+                                        ),
+                                      ),
+                                    )
+                                  : PortfolioImage(
+                                      assets: widget.assets,
+                                      assetPath: p.cover.assetPath,
+                                      title: p.title,
+                                      expectedFilename: p.cover.expectedFilename,
+                                      recommendedDimensions:
+                                          p.cover.recommendedDimensions,
+                                      categoryLabel: p.isConfidential
+                                          ? 'Confidential'
+                                          : p.category,
+                                      wireframeKind: p.cover.wireframeKind,
+                                      aspectRatio: p.cover.aspectRatio,
+                                      accentColor: accent,
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
                             ),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                            AppSpacing.lg,
+                            AppSpacing.lg,
+                            AppSpacing.lg,
+                            AppSpacing.md,
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Wrap(
+                                spacing: 6,
+                                runSpacing: 6,
+                                children: [
+                                  TagPill(
+                                    label: p.category,
+                                    compact: true,
+                                    backgroundColor:
+                                        accent.withValues(alpha: 0.08),
+                                    borderColor: accent.withValues(alpha: 0.25),
+                                    textColor: accent,
+                                  ),
+                                  TagPill.status(p.status),
+                                  if (p.isConfidential)
+                                    const TagPill(
+                                      label: 'Confidential',
+                                      icon: Icons.lock_outline_rounded,
+                                      compact: true,
+                                    ),
+                                ],
+                              ),
+                              const SizedBox(height: AppSpacing.sm + 2),
+                              Text(
+                                p.title,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.cardTitle(size: 20),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                p.subtitle,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.bodySmall(),
+                              ),
+                              const SizedBox(height: AppSpacing.sm + 2),
+                              Text(
+                                p.description.split('\n\n').first,
+                                maxLines: 4,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.body(size: 14),
+                              ),
+                              if (p.galleryGroups.isNotEmpty) ...[
+                                const SizedBox(height: AppSpacing.md),
+                                Wrap(
+                                  spacing: 12,
+                                  runSpacing: 4,
+                                  children: [
+                                    for (final ProjectGalleryGroup g
+                                        in p.galleryGroups)
+                                      Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Icon(
+                                            _deviceIcon(g.deviceType),
+                                            size: 13.5,
+                                            color: AppColors.lightTextMuted,
+                                          ),
+                                          const SizedBox(width: 4),
+                                          Flexible(
+                                            child: Text(
+                                              '${g.label} (${g.items.length})',
+                                              overflow: TextOverflow.ellipsis,
+                                              style: AppTypography.monoLabel(
+                                                color: AppColors.lightTextMuted,
+                                                size: 10.5,
+                                              ).copyWith(letterSpacing: 0.2),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                  ],
+                                ),
+                              ],
+                              const SizedBox(height: AppSpacing.md),
+                              Wrap(
+                                spacing: 6,
+                                runSpacing: 6,
+                                children: [
+                                  for (final String tech in previewTech)
+                                    TagPill(label: tech, compact: true),
+                                  if (extraTech > 0)
+                                    TagPill(
+                                      label: '+$extraTech',
+                                      compact: true,
+                                      mono: true,
+                                    ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                ),
-                // Card body
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                const Divider(color: AppColors.lightBorder, height: 1),
+                // Bottom action strip locked cleanly across cards in the same row
                 Padding(
-                  padding: const EdgeInsets.all(AppSpacing.lg),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.lg - 6,
+                    vertical: 6,
+                  ),
+                  child: Row(
                     children: [
-                      Wrap(
-                        spacing: 6,
-                        runSpacing: 6,
-                        children: [
-                          TagPill(
-                            label: p.category,
-                            compact: true,
-                            backgroundColor: accent.withValues(alpha: 0.08),
-                            borderColor: accent.withValues(alpha: 0.25),
-                            textColor: accent,
-                          ),
-                          TagPill.status(p.status),
-                          if (p.isConfidential)
-                            const TagPill(
-                              label: 'Confidential',
-                              icon: Icons.lock_outline_rounded,
-                              compact: true,
-                            ),
-                        ],
-                      ),
-                      const SizedBox(height: AppSpacing.sm + 2),
-                      Text(
-                        p.title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.cardTitle(size: 20),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        p.subtitle,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.bodySmall().copyWith(
-                          color: AppColors.lightTextMuted,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.sm + 2),
-                      Text(
-                        p.description.split('\n\n').first,
-                        maxLines: 3,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.body(size: 14),
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                      // Gallery groups summary (e.g. Mobile · Tablet)
-                      if (p.galleryGroups.isNotEmpty) ...[
-                        Wrap(
-                          spacing: 12,
-                          runSpacing: 4,
-                          children: [
-                            for (final ProjectGalleryGroup g in p.galleryGroups)
-                              Row(
+                      Expanded(
+                        child: ExcludeSemantics(
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: widget.onTap,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 10,
+                              ),
+                              child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Icon(
-                                    _deviceIcon(g.deviceType),
-                                    size: 13.5,
-                                    color: AppColors.lightTextMuted,
+                                  Flexible(
+                                    child: Text(
+                                      'View Case Study',
+                                      overflow: TextOverflow.ellipsis,
+                                      style: AppTypography.label(
+                                        color: AppColors.electricBlueStrong,
+                                      ).copyWith(fontSize: 13.5),
+                                    ),
                                   ),
-                                  const SizedBox(width: 4),
-                                  Text(
-                                    '${g.label} (${g.items.length})',
-                                    style: AppTypography.monoLabel(
-                                      color: AppColors.lightTextMuted,
-                                      size: 10.5,
-                                    ).copyWith(letterSpacing: 0.2),
+                                  const SizedBox(width: 6),
+                                  AnimatedSlide(
+                                    offset: Offset(_hovered ? 0.22 : 0, 0),
+                                    duration: AppDurations.fast,
+                                    child: const Icon(
+                                      Icons.arrow_forward_rounded,
+                                      size: 16,
+                                      color: AppColors.electricBlueStrong,
+                                    ),
                                   ),
                                 ],
                               ),
-                          ],
-                        ),
-                        const SizedBox(height: AppSpacing.md),
-                      ],
-                      // Tech stack tags
-                      Wrap(
-                        spacing: 6,
-                        runSpacing: 6,
-                        children: [
-                          for (final String tech in previewTech)
-                            TagPill(label: tech, compact: true),
-                          if (extraTech > 0)
-                            TagPill(
-                              label: '+$extraTech',
-                              compact: true,
-                              mono: true,
-                            ),
-                        ],
-                      ),
-                      const SizedBox(height: AppSpacing.lg),
-                      const Divider(color: AppColors.lightBorder, height: 1),
-                      const SizedBox(height: AppSpacing.sm + 4),
-                      // Actions row
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  'View Case Study',
-                                  style: AppTypography.label(
-                                    color: AppColors.electricBlue,
-                                  ).copyWith(fontSize: 13.5),
-                                ),
-                                const SizedBox(width: 6),
-                                AnimatedSlide(
-                                  offset: Offset(_hovered ? 0.22 : 0, 0),
-                                  duration: AppDurations.fast,
-                                  child: const Icon(
-                                    Icons.arrow_forward_rounded,
-                                    size: 16,
-                                    color: AppColors.electricBlue,
-                                  ),
-                                ),
-                              ],
                             ),
                           ),
-                          if (liveUrl != null)
-                            IconButton(
-                              tooltip: 'Open Live Website',
-                              visualDensity: VisualDensity.compact,
-                              onPressed: () =>
-                                  ExternalLinkHelper.openUrl(liveUrl),
-                              icon: const Icon(
-                                Icons.open_in_new_rounded,
-                                size: 18,
-                                color: AppColors.lightTextSecondary,
-                              ),
-                            ),
-                          if (repoUrl != null)
-                            IconButton(
-                              tooltip: 'View Public Repository on GitHub',
-                              visualDensity: VisualDensity.compact,
-                              onPressed: () =>
-                                  ExternalLinkHelper.openUrl(repoUrl),
-                              icon: const Icon(
-                                Icons.code_rounded,
-                                size: 19,
-                                color: AppColors.lightTextSecondary,
-                              ),
-                            ),
-                        ],
+                        ),
                       ),
+                      if (liveUrl != null)
+                        Semantics(
+                          link: true,
+                          label: 'Open live website for ${p.title}',
+                          child: IconButton(
+                            tooltip: 'Open Live Website',
+                            constraints: const BoxConstraints(
+                              minWidth: 44,
+                              minHeight: 44,
+                            ),
+                            onPressed: () =>
+                                ExternalLinkHelper.openUrl(liveUrl),
+                            icon: const Icon(
+                              Icons.open_in_new_rounded,
+                              size: 18,
+                              color: AppColors.lightTextSecondary,
+                            ),
+                          ),
+                        ),
+                      if (repoUrl != null)
+                        Semantics(
+                          link: true,
+                          label: 'View public repository for ${p.title}',
+                          child: IconButton(
+                            tooltip: 'View Public Repository on GitHub',
+                            constraints: const BoxConstraints(
+                              minWidth: 44,
+                              minHeight: 44,
+                            ),
+                            onPressed: () =>
+                                ExternalLinkHelper.openUrl(repoUrl),
+                            icon: const Icon(
+                              Icons.code_rounded,
+                              size: 19,
+                              color: AppColors.lightTextSecondary,
+                            ),
+                          ),
+                        ),
                     ],
                   ),
+                ),
+                  ],
                 ),
               ],
             ),

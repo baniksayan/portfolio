@@ -1,15 +1,15 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../constants/app_spacing.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
 
-/// Polished architectural wireframe placeholder displayed when a real screenshot,
-/// portrait, or certificate image has not yet been uploaded into the bundle.
+/// Clean architectural wireframe placeholder displayed while a real product
+/// screenshot or certificate scan has not yet been uploaded into the bundle.
 ///
-/// Honest by design: displays expected filename, aspect ratio, recommended
-/// dimensions, and project context so the portfolio looks cohesive while
-/// clearly distinguishing placeholders from real product captures.
+/// Visitor-facing builds intentionally hide internal repository file paths and
+/// upload instructions (shown only in `kDebugMode`).
 class AssetPlaceholderCard extends StatelessWidget {
   const AssetPlaceholderCard({
     super.key,
@@ -23,6 +23,7 @@ class AssetPlaceholderCard extends StatelessWidget {
     this.compact = false,
     this.accentColor = AppColors.electricBlue,
     this.aspectRatio,
+    this.showMetadataFooter = true,
   });
 
   final String title;
@@ -35,6 +36,7 @@ class AssetPlaceholderCard extends StatelessWidget {
   final bool compact;
   final Color accentColor;
   final double? aspectRatio;
+  final bool showMetadataFooter;
 
   @override
   Widget build(BuildContext context) {
@@ -44,35 +46,33 @@ class AssetPlaceholderCard extends StatelessWidget {
         dark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
     final Color textMuted =
         dark ? AppColors.darkTextMuted : AppColors.lightTextMuted;
+    final Color safeAccent = AppColors.readableAccent(accentColor, dark: dark);
 
-    final String ratioText = aspectRatio == null
-        ? 'Native ratio'
-        : _formatRatio(aspectRatio!);
+    final String ratioText =
+        aspectRatio == null ? '' : _formatRatio(aspectRatio!);
 
-    return Tooltip(
-      message: 'Upload slot: $assetPath ($recommendedDimensions)',
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: bg,
-          borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-          border: Border.all(color: border),
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              // Subtle blueprint grid & tailored UI schematic (cached per card)
-              RepaintBoundary(
-                child: CustomPaint(
-                  painter: _BlueprintWireframePainter(
-                    kind: wireframeKind,
-                    dark: dark,
-                    accent: accentColor,
-                  ),
+    final Widget cardBody = DecoratedBox(
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+        border: Border.all(color: border),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            // Tailored blueprint schematic (cached on GPU)
+            RepaintBoundary(
+              child: CustomPaint(
+                painter: _BlueprintWireframePainter(
+                  kind: wireframeKind,
+                  dark: dark,
+                  accent: safeAccent,
                 ),
               ),
-              // Subtle readability scrim at bottom
+            ),
+            if (showMetadataFooter)
               Positioned.fill(
                 child: DecoratedBox(
                   decoration: BoxDecoration(
@@ -82,99 +82,108 @@ class AssetPlaceholderCard extends StatelessWidget {
                       colors: [
                         Colors.transparent,
                         bg.withValues(alpha: 0.25),
-                        bg.withValues(alpha: 0.92),
+                        bg.withValues(alpha: 0.94),
                       ],
-                      stops: const [0.0, 0.45, 1.0],
+                      stops: const [0.0, 0.48, 1.0],
                     ),
                   ),
                 ),
               ),
-              // Top-left category/status chip
-              if (categoryLabel != null && categoryLabel!.isNotEmpty)
-                Positioned(
-                  top: compact ? 8 : 12,
-                  left: compact ? 8 : 12,
-                  right: compact ? 8 : 12,
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: compact ? 7 : 8,
-                        vertical: compact ? 3 : 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: (dark ? AppColors.darkBg : Colors.white)
-                            .withValues(alpha: 0.9),
-                        borderRadius:
-                            BorderRadius.circular(AppSpacing.radiusPill),
-                        border: Border.all(color: border),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            width: 6,
-                            height: 6,
-                            decoration: BoxDecoration(
-                              color: accentColor,
-                              shape: BoxShape.circle,
+            if (categoryLabel != null && categoryLabel!.isNotEmpty)
+              Positioned(
+                top: compact ? 8 : 12,
+                left: compact ? 8 : 12,
+                right: compact ? 8 : 12,
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: compact ? 7 : 9,
+                      vertical: compact ? 3 : 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: (dark ? AppColors.darkBg : Colors.white)
+                          .withValues(alpha: 0.94),
+                      borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+                      border: Border.all(color: border),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: 6,
+                          height: 6,
+                          decoration: BoxDecoration(
+                            color: safeAccent,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                        const SizedBox(width: 5),
+                        Flexible(
+                          child: Text(
+                            categoryLabel!.toUpperCase(),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.monoLabel(
+                              dark: dark,
+                              color: textPrimary,
+                              size: compact ? 8.5 : 10,
                             ),
                           ),
-                          const SizedBox(width: 5),
-                          Flexible(
-                            child: Text(
-                              categoryLabel!.toUpperCase(),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppTypography.monoLabel(
-                                dark: dark,
-                                color: textPrimary,
-                                size: compact ? 8.5 : 10,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
-              // Bottom metadata footer
+              ),
+            if (showMetadataFooter)
               Positioned(
-                left: compact ? 10 : 14,
-                right: compact ? 10 : 14,
-                bottom: compact ? 10 : 14,
+                left: compact ? 8 : 14,
+                right: compact ? 8 : 14,
+                bottom: compact ? 9 : 14,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
-                      title,
-                      maxLines: compact ? 1 : 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.label(
-                        dark: dark,
-                        color: textPrimary,
-                      ).copyWith(
-                        fontSize: compact ? 12 : 13.5,
-                        fontWeight: FontWeight.w600,
+                    if (title.isNotEmpty)
+                      Text(
+                        title,
+                        maxLines: compact ? 1 : 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.label(
+                          dark: dark,
+                          color: textPrimary,
+                        ).copyWith(
+                          fontSize: compact ? 11.5 : 13.5,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 3),
+                    const SizedBox(height: 2),
                     Text(
-                      expectedFilename,
+                      kDebugMode
+                          ? expectedFilename
+                          : (compact && (aspectRatio ?? 1.0) < 0.85
+                              ? (ratioText.isNotEmpty ? ratioText : 'Preview')
+                              : (ratioText.isNotEmpty
+                                  ? (compact
+                                      ? 'Preview · $ratioText'
+                                      : 'Preview coming soon · $ratioText')
+                                  : (compact
+                                      ? 'Preview'
+                                      : 'Preview coming soon'))),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.monoLabel(
                         dark: dark,
-                        color: accentColor,
-                        size: compact ? 9.5 : 10.5,
+                        color: kDebugMode ? safeAccent : textMuted,
+                        size: compact ? 9 : 10.5,
                       ).copyWith(letterSpacing: 0.2),
                     ),
-                    if (!compact) ...[
-                      const SizedBox(height: 4),
+                    if (!compact && kDebugMode) ...[
+                      const SizedBox(height: 3),
                       Text(
-                        'Awaiting screenshot · $ratioText · $recommendedDimensions',
-                        maxLines: 2,
+                        '$ratioText · $recommendedDimensions',
+                        maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppTypography.bodySmall(dark: dark).copyWith(
                           color: textMuted,
@@ -185,11 +194,18 @@ class AssetPlaceholderCard extends StatelessWidget {
                   ],
                 ),
               ),
-            ],
-          ),
+          ],
         ),
       ),
     );
+
+    if (kDebugMode) {
+      return Tooltip(
+        message: 'Debug slot: $assetPath ($recommendedDimensions)',
+        child: cardBody,
+      );
+    }
+    return ExcludeSemantics(child: cardBody);
   }
 
   static String _formatRatio(double ratio) {
@@ -221,7 +237,6 @@ class _BlueprintWireframePainter extends CustomPainter {
           .withValues(alpha: dark ? 0.04 : 0.045)
       ..strokeWidth = 1;
 
-    // Architectural grid
     const double step = 22;
     for (double x = 0; x < size.width; x += step) {
       canvas.drawLine(Offset(x, 0), Offset(x, size.height), gridPaint);
@@ -233,16 +248,17 @@ class _BlueprintWireframePainter extends CustomPainter {
     final Paint blockFill = Paint()
       ..color = (dark ? Colors.white : const Color(0xFF0F172A))
           .withValues(alpha: dark ? 0.055 : 0.05);
-    final Paint accentFill = Paint()..color = accent.withValues(alpha: dark ? 0.22 : 0.14);
+    final Paint accentFill =
+        Paint()..color = accent.withValues(alpha: dark ? 0.24 : 0.14);
     final Paint strokePaint = Paint()
-      ..color = accent.withValues(alpha: dark ? 0.35 : 0.25)
+      ..color = accent.withValues(alpha: dark ? 0.42 : 0.28)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.2;
 
     final double padX = size.width * 0.1;
-    final double padTop = size.height * 0.18;
+    final double padTop = size.height * 0.2;
     final double w = size.width - padX * 2;
-    final double h = size.height * 0.48;
+    final double h = size.height * 0.46;
 
     void rrect(double x, double y, double rw, double rh, Paint paint, [double r = 6]) {
       canvas.drawRRect(
@@ -254,7 +270,6 @@ class _BlueprintWireframePainter extends CustomPainter {
     switch (kind) {
       case 'tablet_ops':
       case 'split_board':
-        // Sidebar + header + 2-column operational board
         rrect(padX, padTop, w * 0.18, h, blockFill);
         rrect(padX + w * 0.22, padTop, w * 0.78, h * 0.16, accentFill);
         rrect(padX + w * 0.22, padTop + h * 0.24, w * 0.37, h * 0.76, blockFill);
@@ -359,7 +374,6 @@ class _BlueprintWireframePainter extends CustomPainter {
           rrect(padX + h * 0.2, y + 2, w - h * 0.2, h * 0.1, blockFill, 4);
         }
       default:
-        // Mobile/app dashboard schematic
         rrect(padX, padTop, w, h * 0.28, accentFill, 8);
         rrect(padX, padTop + h * 0.36, (w - 8) / 2, h * 0.24, blockFill, 8);
         rrect(padX + (w + 8) / 2, padTop + h * 0.36, (w - 8) / 2, h * 0.24, blockFill, 8);

@@ -19,24 +19,26 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.47.5'
           channel: stable
           cache: true
 
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Run static analysis and tests
-        run: |
-          dart analyze --fatal-infos
-          flutter test
+      - name: Run static analysis
+        run: dart analyze --fatal-infos
+
+      - name: Run automated tests
+        run: flutter test
 
       - name: Build Flutter Web for GitHub Pages
-        run: flutter build web --release --base-href "/portfolio/"
+        run: flutter build web --release --base-href "/portfolio/" --no-web-resources-cdn
 
       - name: Add SPA fallback and disable Jekyll
         run: |
@@ -44,7 +46,7 @@ jobs:
           touch build/web/.nojekyll
 
       - name: Upload GitHub Pages artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: build/web
 
@@ -57,4 +59,4 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

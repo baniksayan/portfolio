@@ -98,7 +98,7 @@ class _PortfolioAppState extends State<PortfolioApp> {
     final GoRouter? router = _router;
     if (router != null) {
       return MaterialApp.router(
-        title: 'Sayan Banik | Flutter Developer & UI/UX Engineer',
+        title: 'Sayan Banik | Flutter Developer | UI/UX Engineer',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light(),
         scrollBehavior: const _PortfolioScrollBehavior(),

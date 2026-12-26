@@ -103,6 +103,24 @@ class ProjectVideoItem {
   }
 }
 
+/// Optional companion repository link attached to a non-confidential project.
+class ProjectRepoLink {
+  const ProjectRepoLink({
+    required this.label,
+    required this.url,
+  });
+
+  final String label;
+  final String url;
+
+  factory ProjectRepoLink.fromJson(Map<String, dynamic> json) {
+    return ProjectRepoLink(
+      label: (json['label'] as String?) ?? 'Repository',
+      url: (json['url'] as String?) ?? '',
+    );
+  }
+}
+
 /// Typed, infinitely extensible project model loaded from `assets/data/projects.json`.
 class Project {
   const Project({
@@ -127,6 +145,7 @@ class Project {
     this.roleSummary,
     this.highlights = const <String>[],
     this.repositoryUrl,
+    this.companionRepositories = const <ProjectRepoLink>[],
     this.liveUrl,
     this.confidentialityNotice,
     this.accentHex,
@@ -152,6 +171,7 @@ class Project {
   final List<String> technologies;
   final List<String> platforms;
   final String? repositoryUrl;
+  final List<ProjectRepoLink> companionRepositories;
   final String? liveUrl;
   final String? confidentialityNotice;
   final String? accentHex;
@@ -166,15 +186,25 @@ class Project {
     return (trimmed == null || trimmed.isEmpty) ? null : trimmed;
   }
 
+  /// Safe companion repository links — always empty for confidential projects.
+  List<ProjectRepoLink> get publicCompanionRepositories {
+    if (isConfidential) return const <ProjectRepoLink>[];
+    return companionRepositories
+        .where((r) => r.url.trim().isNotEmpty)
+        .toList(growable: false);
+  }
+
   String? get validLiveUrl {
     final String? trimmed = liveUrl?.trim();
     return (trimmed == null || trimmed.isEmpty) ? null : trimmed;
   }
 
   String get dateRangeLabel {
-    final String start = startDate ?? '';
-    final String end = endDate ?? 'Present';
+    final String start = (startDate ?? '').trim();
+    final String end = (endDate ?? '').trim();
     if (start.isEmpty) return '';
+    if (end.isEmpty) return '$start – Present';
+    if (start == end) return start;
     return '$start – $end';
   }
 
@@ -221,6 +251,11 @@ class Project {
       technologies: _readStringList(json['technologies']),
       platforms: _readStringList(json['platforms']),
       repositoryUrl: json['repositoryUrl'] as String?,
+      companionRepositories:
+          (json['companionRepositories'] as List<dynamic>? ?? const <dynamic>[])
+              .whereType<Map<String, dynamic>>()
+              .map(ProjectRepoLink.fromJson)
+              .toList(growable: false),
       liveUrl: json['liveUrl'] as String?,
       confidentialityNotice: json['confidentialityNotice'] as String?,
       accentHex: json['accentHex'] as String?,

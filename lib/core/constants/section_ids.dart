@@ -7,6 +7,7 @@ enum PortfolioSectionId {
   uiShowcase('ui-showcase', 'UI/UX Showcase'),
   skills('skills', 'Skills'),
   certifications('certifications', 'Certifications'),
+  github('github', 'GitHub'),
   contact('contact', 'Contact');
 
   const PortfolioSectionId(this.slug, this.label);

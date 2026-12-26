@@ -57,7 +57,7 @@ class BrandLogoMark extends StatelessWidget {
         BrandLogoPaths.appIcon,
         width: resolvedSize,
         height: resolvedSize,
-        cacheWidth: (resolvedSize * 3).round(),
+        cacheWidth: 128,
         fit: BoxFit.cover,
         filterQuality: FilterQuality.medium,
         semanticLabel: 'Sayan Banik SB logo icon',

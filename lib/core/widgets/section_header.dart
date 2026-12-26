@@ -55,10 +55,14 @@ class SectionHeader extends StatelessWidget {
           ],
         ),
         const SizedBox(height: AppSpacing.sm),
-        Text(
-          title,
-          textAlign: textAlign,
-          style: AppTypography.sectionTitle(width, dark: dark),
+        Semantics(
+          header: true,
+          headingLevel: 2,
+          child: Text(
+            title,
+            textAlign: textAlign,
+            style: AppTypography.sectionTitle(width, dark: dark),
+          ),
         ),
         if (subtitle != null && subtitle!.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.sm),

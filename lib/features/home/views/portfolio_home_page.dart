@@ -72,6 +72,17 @@ class _PortfolioHomePageState extends State<PortfolioHomePage> {
   }
 
   @override
+  void didUpdateWidget(covariant PortfolioHomePage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.initialSection != oldWidget.initialSection &&
+        widget.initialSection != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _scrollToSection(widget.initialSection!);
+      });
+    }
+  }
+
+  @override
   void dispose() {
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
@@ -102,19 +113,36 @@ class _PortfolioHomePageState extends State<PortfolioHomePage> {
     }
     _lastSpyPixels = pixels;
 
-    // Determine whether navbar still floats over the dark hero.
-    bool overHero = true;
+    // Theme-aware navbar: dark over Hero AND over the dark Contact/Footer band.
+    bool overDark = true;
     final BuildContext? aboutCtx =
         _sectionKeys[PortfolioSectionId.about]?.currentContext;
     if (aboutCtx != null) {
       final RenderBox? box = aboutCtx.findRenderObject() as RenderBox?;
       if (box != null && box.hasSize) {
-        overHero =
+        overDark =
             box.localToGlobal(Offset.zero).dy > AppSpacing.navBarHeight + 8;
       }
     }
-    if (overHero != _overDarkHero.value) {
-      _overDarkHero.value = overHero;
+    if (!overDark) {
+      if (maxExtent > 0 && pixels >= maxExtent - 24) {
+        overDark = true;
+      } else {
+        final BuildContext? contactCtx =
+            _sectionKeys[PortfolioSectionId.contact]?.currentContext;
+        if (contactCtx != null) {
+          final RenderBox? box = contactCtx.findRenderObject() as RenderBox?;
+          if (box != null && box.hasSize) {
+            final double viewportHeight = MediaQuery.sizeOf(context).height;
+            if (box.localToGlobal(Offset.zero).dy <= viewportHeight * 0.45) {
+              overDark = true;
+            }
+          }
+        }
+      }
+    }
+    if (overDark != _overDarkHero.value) {
+      _overDarkHero.value = overDark;
     }
 
     // Active section scroll-spy
@@ -285,10 +313,13 @@ class _PortfolioHomePageState extends State<PortfolioHomePage> {
                     ),
                   ),
                   RepaintBoundary(
-                    child: GithubSection(
-                      profileUrl: bundle.profile.githubUrl,
-                      handle: bundle.profile.githubHandle,
-                      repositories: bundle.githubRepos,
+                    child: KeyedSubtree(
+                      key: _sectionKeys[PortfolioSectionId.github],
+                      child: GithubSection(
+                        profileUrl: bundle.profile.githubUrl,
+                        handle: bundle.profile.githubHandle,
+                        repositories: bundle.githubRepos,
+                      ),
                     ),
                   ),
                   RepaintBoundary(
@@ -318,7 +349,7 @@ class _PortfolioHomePageState extends State<PortfolioHomePage> {
               child: PortfolioNavBar(
                 profile: bundle.profile,
                 activeSectionListenable: _activeSection,
-                overDarkHeroListenable: _overDarkHero,
+                overDarkSurfaceListenable: _overDarkHero,
                 scrollProgressListenable: _scrollProgress,
                 onSelectSection: _scrollToSection,
                 onDownloadResume: _downloadResume,

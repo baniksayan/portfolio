@@ -4,12 +4,12 @@ import '../../../core/constants/app_breakpoints.dart';
 import '../../../core/constants/app_spacing.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../core/widgets/equal_height_grid.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../../data/models/skill_category.dart';
 
-/// Categorized technical skills grid — intentionally omits arbitrary percentages.
-///
-/// Clicking any technology chip highlights it across the section for quick scanning.
+/// Categorized technical skills grid using balanced equal-height rows
+/// (`3 + 3 + 2 + 2` for 10 categories) and keyboard-accessible interactive chips.
 class SkillsSection extends StatelessWidget {
   const SkillsSection({
     super.key,
@@ -55,21 +55,16 @@ class SkillsSection extends StatelessWidget {
                       : constraints.maxWidth >= 640
                           ? 2
                           : 1;
-                  const double gap = 20;
-                  final double cardWidth =
-                      (constraints.maxWidth - gap * (cols - 1)) / cols;
-                  return Wrap(
-                    spacing: gap,
-                    runSpacing: gap,
+                  return EqualHeightGrid(
+                    maxColumns: cols,
+                    spacing: 20,
+                    runSpacing: 20,
                     children: [
                       for (final SkillCategory category in categories)
-                        SizedBox(
-                          width: cardWidth,
-                          child: _SkillCategoryCard(
-                            category: category,
-                            highlightedSkill: highlightedSkill,
-                            onToggleSkill: onToggleSkill,
-                          ),
+                        _SkillCategoryCard(
+                          category: category,
+                          highlightedSkill: highlightedSkill,
+                          onToggleSkill: onToggleSkill,
                         ),
                     ],
                   );
@@ -190,42 +185,53 @@ class _InteractiveSkillChip extends StatefulWidget {
 
 class _InteractiveSkillChipState extends State<_InteractiveSkillChip> {
   bool _hovered = false;
+  bool _focused = false;
 
   @override
   Widget build(BuildContext context) {
     final bool active = widget.highlighted;
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      onEnter: (_) => setState(() => _hovered = true),
-      onExit: (_) => setState(() => _hovered = false),
-      child: GestureDetector(
-        onTap: widget.onTap,
-        child: AnimatedContainer(
-          duration: AppDurations.fast,
-          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
-          decoration: BoxDecoration(
-            color: active
-                ? AppColors.electricBlue
-                : _hovered
-                    ? AppColors.electricBlue.withValues(alpha: 0.08)
-                    : Colors.white,
+    return Semantics(
+      button: true,
+      selected: active,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        onEnter: (_) => setState(() => _hovered = true),
+        onExit: (_) => setState(() => _hovered = false),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: widget.onTap,
+            onFocusChange: (f) => setState(() => _focused = f),
             borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
-            border: Border.all(
-              color: active
-                  ? AppColors.electricBlue
-                  : _hovered
-                      ? AppColors.electricBlue.withValues(alpha: 0.4)
-                      : AppColors.lightBorder,
-            ),
-          ),
-          child: Text(
-            widget.label,
-            style: AppTypography.bodySmall().copyWith(
-              fontSize: 12.5,
-              fontWeight: FontWeight.w500,
-              color: active
-                  ? Colors.white
-                  : AppColors.lightTextPrimary,
+            child: AnimatedContainer(
+              duration: AppDurations.fast,
+              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+              decoration: BoxDecoration(
+                color: active
+                    ? AppColors.electricBlue
+                    : _hovered
+                        ? AppColors.electricBlue.withValues(alpha: 0.08)
+                        : Colors.white,
+                borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+                border: Border.all(
+                  color: _focused
+                      ? AppColors.focusRingLight
+                      : active
+                          ? AppColors.electricBlue
+                          : _hovered
+                              ? AppColors.electricBlue.withValues(alpha: 0.4)
+                              : AppColors.lightBorder,
+                  width: _focused ? 2 : 1,
+                ),
+              ),
+              child: Text(
+                widget.label,
+                style: AppTypography.bodySmall().copyWith(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w500,
+                  color: active ? Colors.white : AppColors.lightTextPrimary,
+                ),
+              ),
             ),
           ),
         ),

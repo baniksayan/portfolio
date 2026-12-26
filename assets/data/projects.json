@@ -14,7 +14,7 @@
       "startDate": "June 2025",
       "endDate": "Present",
       "accentHex": "#2563EB",
-      "description": "An enterprise field-service and operations management application designed to support operational workflows, technician management, job scheduling, dispatching and customer service operations.\n\nContributed to responsive Flutter UI/UX implementation across mobile and tablet platforms, working on complex operational interfaces and application workflows.",
+      "description": "Enterprise field-service and operations app supporting technician workflows, scheduling, dispatch, and customer service.\n\nContributed to responsive Flutter UI/UX implementation across mobile and tablet platforms, working on complex operational interfaces and application workflows.",
       "roleSummary": "Contributed as a Flutter UI/UX Implementation Developer on responsive mobile and tablet interfaces, translating Figma specifications into reusable components and integrating REST API workflows.",
       "confidentialityNotice": "ServiceWorks is a US company's proprietary enterprise product. Source code and live operational data are confidential. Only authorized, sanitized screenshots, blurred sensitive details, or demonstration visuals may be displayed here.",
       "highlights": [
@@ -413,7 +413,7 @@
         "Mobile Web"
       ],
       "repositoryUrl": "https://github.com/baniksayan/Paper-Pen-Publishing-House",
-      "liveUrl": null,
+      "liveUrl": "https://baniksayan.github.io/Paper-Pen-Publishing-House/",
       "cover": {
         "id": "pp-cover",
         "title": "Paper Pen Publishing House — Desktop Homepage",
@@ -517,7 +517,7 @@
       "startDate": "2026",
       "endDate": "Present",
       "accentHex": "#0D9488",
-      "description": "A Flutter application designed to simplify book identification and price checking through ISBN barcode scanning and manual book search, paired with companion BookFair Manager inventory and reporting workflows.",
+      "description": "A Flutter book-scanning app for ISBN barcode and manual price lookup, paired with BookFair Manager inventory workflows.\n\nDesigned for offline-first book fair environments where fast, local lookup and reliable price checking are essential.",
       "roleSummary": "Designed and developed end-to-end with offline-first architecture, reusable lookup logic, barcode scanning integration, local persistence, and PDF/Excel export utilities.",
       "highlights": [
         "Offline-first architecture supporting fast lookup even in crowded book fair venues with weak connectivity.",
@@ -629,6 +629,12 @@
             }
           ]
         }
+      ],
+      "companionRepositories": [
+        {
+          "label": "BookFair Manager Repo",
+          "url": "https://github.com/baniksayan/BookFair-Manager"
+        }
       ]
     },
     {
@@ -644,7 +650,7 @@
       "startDate": "2025",
       "endDate": "2026",
       "accentHex": "#2563EB",
-      "description": "A modern grocery and daily essentials commerce application featuring product discovery, cart management, wishlist, checkout and order tracking.",
+      "description": "A modern grocery and daily essentials app with discovery, cart, wishlist, checkout, and order tracking.",
       "roleSummary": "Built the full Flutter shopping experience with MVVM architecture, Hive persistence, geolocation helpers, dynamic theming, and responsive previews.",
       "highlights": [
         "Structured MVVM separation across product discovery, cart, wishlist, and checkout states.",
@@ -766,8 +772,8 @@
       "description": "An iOS-first Flutter dating application featuring authentication, OTP verification, guided onboarding, profile creation and photo upload workflows.",
       "roleSummary": "Focused on polished iOS-inspired visual hierarchy, Riverpod state management, Dio API integration layer, and guided multi-step onboarding.",
       "highlights": [
-        "Labeled transparently as Work in Progress while backend-connected screens evolve.",
-        "Explores refined minimal aesthetics inspired by modern iOS interaction patterns."
+        "Explores refined minimal aesthetics inspired by modern iOS interaction patterns.",
+        "Built with Riverpod state management, Dio networking, and multi-step onboarding."
       ],
       "features": [
         "Authentication",
@@ -863,7 +869,7 @@
       "startDate": "2025",
       "endDate": "2025",
       "accentHex": "#4F46E5",
-      "description": "A Flutter-based expense management application designed to simplify shared expenses and restaurant bill splitting through a structured MVVM architecture.",
+      "description": "A Flutter expense app simplifying shared costs and restaurant bill splitting with MVVM architecture.",
       "roleSummary": "Built responsive multi-platform UI and MVVM logic covering onboarding, shared expense workflows, restaurant bill splitting, and settings.",
       "highlights": [
         "Verified Flutter project targets across Android, iOS, macOS, Linux, Windows, and Web.",
