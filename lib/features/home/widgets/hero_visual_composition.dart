@@ -5,6 +5,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../data/models/profile_data.dart';
 import '../../../data/sources/asset_availability_service.dart';
+import '../../../shared/widgets/brand_logo_mark.dart';
 
 /// Reserved 4:5 portrait frame for the hero section.
 ///
@@ -83,7 +84,6 @@ class HeroVisualComposition extends StatelessWidget {
                         semanticLabel: '${profile.fullName} portrait photograph',
                       )
                     : _MonogramPortraitEmblem(
-                        initials: profile.initials,
                         fullName: profile.fullName,
                         portraitPath: profile.portraitAssetPath,
                       ),
@@ -117,12 +117,10 @@ class HeroVisualComposition extends StatelessWidget {
 
 class _MonogramPortraitEmblem extends StatelessWidget {
   const _MonogramPortraitEmblem({
-    required this.initials,
     required this.fullName,
     required this.portraitPath,
   });
 
-  final String initials;
   final String fullName;
   final String portraitPath;
 
@@ -133,64 +131,40 @@ class _MonogramPortraitEmblem extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          CustomPaint(painter: _OrbitalGridPainter()),
+          RepaintBoundary(child: CustomPaint(painter: _OrbitalGridPainter())),
           Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 112,
-                  height: 112,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        AppColors.electricBlue.withValues(alpha: 0.28),
-                        AppColors.indigo.withValues(alpha: 0.16),
-                      ],
-                    ),
-                    border: Border.all(
-                      color: AppColors.electricBlueLight.withValues(alpha: 0.42),
-                      width: 1.5,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 28),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const BrandLogoMark.transparent(width: 220, height: 152),
+                  const SizedBox(height: 18),
+                  Text(
+                    fullName,
+                    style: AppTypography.cardTitle(dark: true, size: 19),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'FLUTTER · UI/UX ENGINEERING',
+                    style: AppTypography.monoLabel(
+                      dark: true,
+                      color: AppColors.darkTextMuted,
+                      size: 10.5,
                     ),
                   ),
-                  child: Text(
-                    initials,
-                    style: AppTypography.heroDisplay(1200).copyWith(
-                      fontSize: 40,
-                      letterSpacing: -1,
-                      color: Colors.white,
-                    ),
+                  const SizedBox(height: 14),
+                  Text(
+                    'Optional portrait slot · 4:5',
+                    textAlign: TextAlign.center,
+                    style: AppTypography.monoLabel(
+                      dark: true,
+                      color: AppColors.darkTextMuted.withValues(alpha: 0.72),
+                      size: 9.5,
+                    ).copyWith(letterSpacing: 0.4),
                   ),
-                ),
-                const SizedBox(height: 18),
-                Text(
-                  fullName,
-                  style: AppTypography.cardTitle(dark: true, size: 18),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'FLUTTER · UI/UX ENGINEERING',
-                  style: AppTypography.monoLabel(
-                    dark: true,
-                    color: AppColors.darkTextMuted,
-                    size: 10.5,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  'Optional portrait slot · 4:5',
-                  textAlign: TextAlign.center,
-                  style: AppTypography.monoLabel(
-                    dark: true,
-                    color: AppColors.darkTextMuted.withValues(alpha: 0.72),
-                    size: 9.5,
-                  ).copyWith(letterSpacing: 0.4),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ],

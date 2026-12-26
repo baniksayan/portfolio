@@ -62,12 +62,14 @@ class AssetPlaceholderCard extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              // Subtle blueprint grid & tailored UI schematic
-              CustomPaint(
-                painter: _BlueprintWireframePainter(
-                  kind: wireframeKind,
-                  dark: dark,
-                  accent: accentColor,
+              // Subtle blueprint grid & tailored UI schematic (cached per card)
+              RepaintBoundary(
+                child: CustomPaint(
+                  painter: _BlueprintWireframePainter(
+                    kind: wireframeKind,
+                    dark: dark,
+                    accent: accentColor,
+                  ),
                 ),
               ),
               // Subtle readability scrim at bottom

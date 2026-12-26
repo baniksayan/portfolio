@@ -46,10 +46,12 @@ class HeroSection extends StatelessWidget {
       decoration: const BoxDecoration(gradient: AppColors.darkHeroGradient),
       child: Stack(
         children: [
-          // Restrained ambient radial light
+          // Restrained ambient radial light (cached in its own GPU layer)
           Positioned.fill(
             child: IgnorePointer(
-              child: CustomPaint(painter: _HeroBackdropPainter()),
+              child: RepaintBoundary(
+                child: CustomPaint(painter: _HeroBackdropPainter()),
+              ),
             ),
           ),
           // Foreground content

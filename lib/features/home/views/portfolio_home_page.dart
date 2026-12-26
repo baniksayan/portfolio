@@ -18,8 +18,14 @@ import '../controllers/portfolio_controller.dart';
 import '../widgets/hero_section.dart';
 import '../widgets/portfolio_nav_bar.dart';
 
-/// Main scrollable portfolio page orchestrating navigation, scroll-spy,
-/// reading progress, and all portfolio sections.
+/// Main scrollable portfolio page engineered for silky-smooth 60/120fps scrolling.
+///
+/// Key optimizations:
+/// - Zero `setState()` calls inside scroll listeners (drives navbar & progress bar
+///   exclusively via targeted `ValueNotifier`s).
+/// - Throttled scroll-spy offset checks (`>= 20 px` delta).
+/// - Every section isolated in its own `RepaintBoundary` so CanvasKit caches
+///   rasterized GPU layers and only translates them during scroll.
 class PortfolioHomePage extends StatefulWidget {
   const PortfolioHomePage({
     super.key,
@@ -46,9 +52,12 @@ class _PortfolioHomePageState extends State<PortfolioHomePage> {
       id: GlobalKey(debugLabel: 'section-${id.slug}'),
   };
 
-  PortfolioSectionId _activeSection = PortfolioSectionId.home;
-  double _scrollProgress = 0;
-  bool _overDarkHero = true;
+  final ValueNotifier<PortfolioSectionId> _activeSection =
+      ValueNotifier<PortfolioSectionId>(PortfolioSectionId.home);
+  final ValueNotifier<double> _scrollProgress = ValueNotifier<double>(0);
+  final ValueNotifier<bool> _overDarkHero = ValueNotifier<bool>(true);
+
+  double _lastSpyPixels = -999;
 
   @override
   void initState() {
@@ -66,26 +75,46 @@ class _PortfolioHomePageState extends State<PortfolioHomePage> {
   void dispose() {
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
+    _activeSection.dispose();
+    _scrollProgress.dispose();
+    _overDarkHero.dispose();
     super.dispose();
   }
 
   void _onScroll() {
     if (!_scrollController.hasClients) return;
     final ScrollPosition pos = _scrollController.position;
-    final double progress = pos.maxScrollExtent <= 0
-        ? 0
-        : (pos.pixels / pos.maxScrollExtent).clamp(0.0, 1.0);
+    final double maxExtent = pos.maxScrollExtent;
+    final double pixels = pos.pixels;
 
-    // Determine whether nav bar still floats above the dark hero.
+    // Cheap scalar update: repaints only the 2px progress bar.
+    final double progress =
+        maxExtent <= 0 ? 0 : (pixels / maxExtent).clamp(0.0, 1.0);
+    if ((progress - _scrollProgress.value).abs() > 0.0025 ||
+        progress == 0 ||
+        progress == 1) {
+      _scrollProgress.value = progress;
+    }
+
+    // Throttle render-box geometry queries to >= 20px deltas.
+    if ((pixels - _lastSpyPixels).abs() < 20 && pixels > 4 && pixels < maxExtent - 4) {
+      return;
+    }
+    _lastSpyPixels = pixels;
+
+    // Determine whether navbar still floats over the dark hero.
     bool overHero = true;
     final BuildContext? aboutCtx =
         _sectionKeys[PortfolioSectionId.about]?.currentContext;
     if (aboutCtx != null) {
       final RenderBox? box = aboutCtx.findRenderObject() as RenderBox?;
       if (box != null && box.hasSize) {
-        final double aboutTop = box.localToGlobal(Offset.zero).dy;
-        overHero = aboutTop > AppSpacing.navBarHeight + 8;
+        overHero =
+            box.localToGlobal(Offset.zero).dy > AppSpacing.navBarHeight + 8;
       }
+    }
+    if (overHero != _overDarkHero.value) {
+      _overDarkHero.value = overHero;
     }
 
     // Active section scroll-spy
@@ -95,20 +124,12 @@ class _PortfolioHomePageState extends State<PortfolioHomePage> {
       if (ctx == null) continue;
       final RenderBox? box = ctx.findRenderObject() as RenderBox?;
       if (box == null || !box.hasSize) continue;
-      final double top = box.localToGlobal(Offset.zero).dy;
-      if (top <= AppSpacing.navBarHeight + 160) {
+      if (box.localToGlobal(Offset.zero).dy <= AppSpacing.navBarHeight + 160) {
         current = id;
       }
     }
-
-    if ((progress - _scrollProgress).abs() > 0.002 ||
-        overHero != _overDarkHero ||
-        current != _activeSection) {
-      setState(() {
-        _scrollProgress = progress;
-        _overDarkHero = overHero;
-        _activeSection = current;
-      });
+    if (current != _activeSection.value) {
+      _activeSection.value = current;
     }
   }
 
@@ -122,7 +143,7 @@ class _PortfolioHomePageState extends State<PortfolioHomePage> {
         } else {
           _scrollController.animateTo(
             0,
-            duration: const Duration(milliseconds: 500),
+            duration: const Duration(milliseconds: 420),
             curve: Curves.easeOutCubic,
           );
         }
@@ -134,7 +155,7 @@ class _PortfolioHomePageState extends State<PortfolioHomePage> {
     if (ctx == null) return;
     Scrollable.ensureVisible(
       ctx,
-      duration: disableMotion ? Duration.zero : const Duration(milliseconds: 520),
+      duration: disableMotion ? Duration.zero : const Duration(milliseconds: 440),
       curve: Curves.easeOutCubic,
       alignment: 0,
     );
@@ -161,123 +182,144 @@ class _PortfolioHomePageState extends State<PortfolioHomePage> {
           children: [
             SingleChildScrollView(
               controller: _scrollController,
+              physics: const ClampingScrollPhysics(),
               child: Column(
                 children: [
-                  KeyedSubtree(
-                    key: _sectionKeys[PortfolioSectionId.home],
-                    child: HeroSection(
+                  RepaintBoundary(
+                    child: KeyedSubtree(
+                      key: _sectionKeys[PortfolioSectionId.home],
+                      child: HeroSection(
+                        profile: bundle.profile,
+                        assets: bundle.assets,
+                        onExploreWork: () =>
+                            _scrollToSection(PortfolioSectionId.projects),
+                        onDownloadResume: _downloadResume,
+                        onGetInTouch: () =>
+                            _scrollToSection(PortfolioSectionId.contact),
+                      ),
+                    ),
+                  ),
+                  RepaintBoundary(
+                    child: KeyedSubtree(
+                      key: _sectionKeys[PortfolioSectionId.about],
+                      child: AboutSection(
+                        profile: bundle.profile,
+                        assets: bundle.assets,
+                      ),
+                    ),
+                  ),
+                  RepaintBoundary(
+                    child: KeyedSubtree(
+                      key: _sectionKeys[PortfolioSectionId.experience],
+                      child: ExperienceSection(
+                        items: bundle.experience,
+                        projects: bundle.projects,
+                        experienceStartDate: bundle.profile.experienceStartDate,
+                        onOpenProject: widget.onOpenProject,
+                      ),
+                    ),
+                  ),
+                  RepaintBoundary(
+                    child: KeyedSubtree(
+                      key: _sectionKeys[PortfolioSectionId.projects],
+                      child: ListenableBuilder(
+                        listenable: widget.controller,
+                        builder: (context, _) {
+                          return ProjectsSection(
+                            projects: bundle.projects,
+                            assets: bundle.assets,
+                            selectedCategory:
+                                widget.controller.selectedProjectCategory,
+                            onSelectCategory:
+                                widget.controller.setProjectCategory,
+                            onOpenProject: widget.onOpenProject,
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                  RepaintBoundary(
+                    child: KeyedSubtree(
+                      key: _sectionKeys[PortfolioSectionId.uiShowcase],
+                      child: ListenableBuilder(
+                        listenable: widget.controller,
+                        builder: (context, _) {
+                          return UiShowcaseSection(
+                            categories: bundle.uiShowcaseCategories,
+                            items: bundle.uiShowcaseItems,
+                            assets: bundle.assets,
+                            selectedCategory:
+                                widget.controller.selectedShowcaseCategory,
+                            onSelectCategory:
+                                widget.controller.setShowcaseCategory,
+                            onOpenProject: widget.onOpenProject,
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                  RepaintBoundary(
+                    child: KeyedSubtree(
+                      key: _sectionKeys[PortfolioSectionId.skills],
+                      child: ListenableBuilder(
+                        listenable: widget.controller,
+                        builder: (context, _) {
+                          return SkillsSection(
+                            categories: bundle.skills,
+                            highlightedSkill:
+                                widget.controller.selectedSkillHighlight,
+                            onToggleSkill:
+                                widget.controller.toggleSkillHighlight,
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                  RepaintBoundary(
+                    child: KeyedSubtree(
+                      key: _sectionKeys[PortfolioSectionId.certifications],
+                      child: CertificationsSection(
+                        certifications: bundle.certifications,
+                        assets: bundle.assets,
+                      ),
+                    ),
+                  ),
+                  RepaintBoundary(
+                    child: GithubSection(
+                      profileUrl: bundle.profile.githubUrl,
+                      handle: bundle.profile.githubHandle,
+                      repositories: bundle.githubRepos,
+                    ),
+                  ),
+                  RepaintBoundary(
+                    child: KeyedSubtree(
+                      key: _sectionKeys[PortfolioSectionId.contact],
+                      child: ContactSection(
+                        profile: bundle.profile,
+                        onDownloadResume: _downloadResume,
+                      ),
+                    ),
+                  ),
+                  RepaintBoundary(
+                    child: AppFooter(
                       profile: bundle.profile,
-                      assets: bundle.assets,
-                      onExploreWork: () =>
-                          _scrollToSection(PortfolioSectionId.projects),
-                      onDownloadResume: _downloadResume,
-                      onGetInTouch: () =>
-                          _scrollToSection(PortfolioSectionId.contact),
+                      onNavigateTop: () =>
+                          _scrollToSection(PortfolioSectionId.home),
                     ),
-                  ),
-                  KeyedSubtree(
-                    key: _sectionKeys[PortfolioSectionId.about],
-                    child: AboutSection(
-                      profile: bundle.profile,
-                      assets: bundle.assets,
-                    ),
-                  ),
-                  KeyedSubtree(
-                    key: _sectionKeys[PortfolioSectionId.experience],
-                    child: ExperienceSection(
-                      items: bundle.experience,
-                      projects: bundle.projects,
-                      experienceStartDate: bundle.profile.experienceStartDate,
-                      onOpenProject: widget.onOpenProject,
-                    ),
-                  ),
-                  KeyedSubtree(
-                    key: _sectionKeys[PortfolioSectionId.projects],
-                    child: ListenableBuilder(
-                      listenable: widget.controller,
-                      builder: (context, _) {
-                        return ProjectsSection(
-                          projects: bundle.projects,
-                          assets: bundle.assets,
-                          selectedCategory:
-                              widget.controller.selectedProjectCategory,
-                          onSelectCategory:
-                              widget.controller.setProjectCategory,
-                          onOpenProject: widget.onOpenProject,
-                        );
-                      },
-                    ),
-                  ),
-                  KeyedSubtree(
-                    key: _sectionKeys[PortfolioSectionId.uiShowcase],
-                    child: ListenableBuilder(
-                      listenable: widget.controller,
-                      builder: (context, _) {
-                        return UiShowcaseSection(
-                          categories: bundle.uiShowcaseCategories,
-                          items: bundle.uiShowcaseItems,
-                          assets: bundle.assets,
-                          selectedCategory:
-                              widget.controller.selectedShowcaseCategory,
-                          onSelectCategory:
-                              widget.controller.setShowcaseCategory,
-                          onOpenProject: widget.onOpenProject,
-                        );
-                      },
-                    ),
-                  ),
-                  KeyedSubtree(
-                    key: _sectionKeys[PortfolioSectionId.skills],
-                    child: ListenableBuilder(
-                      listenable: widget.controller,
-                      builder: (context, _) {
-                        return SkillsSection(
-                          categories: bundle.skills,
-                          highlightedSkill:
-                              widget.controller.selectedSkillHighlight,
-                          onToggleSkill:
-                              widget.controller.toggleSkillHighlight,
-                        );
-                      },
-                    ),
-                  ),
-                  KeyedSubtree(
-                    key: _sectionKeys[PortfolioSectionId.certifications],
-                    child: CertificationsSection(
-                      certifications: bundle.certifications,
-                      assets: bundle.assets,
-                    ),
-                  ),
-                  GithubSection(
-                    profileUrl: bundle.profile.githubUrl,
-                    handle: bundle.profile.githubHandle,
-                    repositories: bundle.githubRepos,
-                  ),
-                  KeyedSubtree(
-                    key: _sectionKeys[PortfolioSectionId.contact],
-                    child: ContactSection(
-                      profile: bundle.profile,
-                      onDownloadResume: _downloadResume,
-                    ),
-                  ),
-                  AppFooter(
-                    profile: bundle.profile,
-                    onNavigateTop: () =>
-                        _scrollToSection(PortfolioSectionId.home),
                   ),
                 ],
               ),
             ),
-            // Persistent theme-aware sticky top bar
+            // Persistent theme-aware sticky top bar (isolated from page scroll rebuilds)
             Positioned(
               top: 0,
               left: 0,
               right: 0,
               child: PortfolioNavBar(
                 profile: bundle.profile,
-                activeSection: _activeSection,
-                overDarkHero: _overDarkHero,
-                scrollProgress: _scrollProgress,
+                activeSectionListenable: _activeSection,
+                overDarkHeroListenable: _overDarkHero,
+                scrollProgressListenable: _scrollProgress,
                 onSelectSection: _scrollToSection,
                 onDownloadResume: _downloadResume,
               ),

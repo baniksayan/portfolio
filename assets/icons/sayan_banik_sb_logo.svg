@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-labelledby="title desc">
+  <title id="title">Sayan Banik — SB monogram</title>
+  <desc id="desc">A white custom SB monogram surrounded by cyan, blue, violet and magenta orbital ribbons.</desc>
+  <defs>
+    <linearGradient id="orbitTop" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#08D9FF"/>
+      <stop offset=".48" stop-color="#315BFF"/>
+      <stop offset="1" stop-color="#D52BFF"/>
+    </linearGradient>
+    <linearGradient id="orbitBottom" x1="0" y1="0" x2="1" y2=".25">
+      <stop offset="0" stop-color="#05D9F5"/>
+      <stop offset=".45" stop-color="#176BFF"/>
+      <stop offset="1" stop-color="#8D22FF"/>
+    </linearGradient>
+    <linearGradient id="letterFill" x1=".15" y1="0" x2=".8" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset=".72" stop-color="#F2F3FF"/>
+      <stop offset="1" stop-color="#DDE2FF"/>
+    </linearGradient>
+    <filter id="softGlow" x="-30%" y="-40%" width="160%" height="180%">
+      <feGaussianBlur stdDeviation="9"/>
+    </filter>
+  </defs>
+
+  <!-- Upper orbital ribbon -->
+  <path d="M505 254 C650 144 823 105 974 143 C1053 163 1090 218 1065 286
+           C1048 331 1015 365 987 389 C1016 333 1014 280 976 248
+           C902 185 738 199 505 254Z"
+        fill="url(#orbitTop)" opacity=".18" filter="url(#softGlow)"/>
+  <path d="M505 254 C650 144 823 105 974 143 C1053 163 1090 218 1065 286
+           C1048 331 1015 365 987 389 C1016 333 1014 280 976 248
+           C902 185 738 199 505 254Z" fill="url(#orbitTop)"/>
+
+  <!-- Lower orbital ribbon -->
+  <path d="M330 520 C229 604 203 684 267 729 C342 783 514 746 693 677
+           C533 722 390 726 316 680 C257 643 273 580 330 520Z"
+        fill="url(#orbitBottom)" opacity=".2" filter="url(#softGlow)"/>
+  <path d="M330 520 C229 604 203 684 267 729 C342 783 514 746 693 677
+           C533 722 390 726 316 680 C257 643 273 580 330 520Z"
+        fill="url(#orbitBottom)"/>
+
+  <!-- Custom S -->
+  <path d="M635 270 H390 C316 270 274 310 274 369
+           C274 428 318 462 391 462 H500
+           C543 462 565 482 565 515
+           C565 550 540 571 498 571 H302
+           L250 638 H501 C587 638 641 590 641 516
+           C641 448 592 408 511 408 H393
+           C359 408 340 393 340 367
+           C340 342 359 327 394 327 H578Z"
+        fill="url(#letterFill)"/>
+
+  <!-- Custom B, with counters cut out using even-odd fill -->
+  <path fill="url(#letterFill)" fill-rule="evenodd" d="
+    M625 270 H826 C911 270 963 314 963 381
+    C963 422 943 452 911 470
+    C950 490 974 526 974 570
+    C974 613 946 638 891 638 H575
+    L637 571 H866 C899 571 916 557 916 534
+    C916 511 899 496 866 496 H688 V439 H866
+    C901 439 918 423 918 397
+    C918 371 899 354 864 354 H578 Z
+    M697 327 L652 385 H850 C882 385 897 372 897 355
+    C897 338 881 327 850 327 Z
+    M688 496 V571 H858 C889 571 905 558 905 534
+    C905 510 889 496 858 496 Z"/>
+</svg>

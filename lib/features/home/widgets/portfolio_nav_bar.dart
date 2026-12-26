@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 
 import '../../../core/constants/app_breakpoints.dart';
@@ -10,25 +8,29 @@ import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/external_link_helper.dart';
 import '../../../core/widgets/scroll_progress_bar.dart';
 import '../../../data/models/profile_data.dart';
+import '../../../shared/widgets/brand_logo_mark.dart';
 import '../../../shared/widgets/primary_button.dart';
 
-/// Persistent theme-aware navigation bar that transitions smoothly from dark
-/// translucent glass over the hero to crisp white frosted surface over content.
+/// Persistent theme-aware navigation bar optimized for 60/120fps Flutter Web scrolling.
+///
+/// Deliberately avoids full-width `BackdropFilter` blur readbacks (a major CanvasKit
+/// scroll bottleneck) and listens solely to fine-grained `ValueNotifier`s so the
+/// rest of the portfolio never rebuilds on scroll ticks.
 class PortfolioNavBar extends StatelessWidget {
   const PortfolioNavBar({
     super.key,
     required this.profile,
-    required this.activeSection,
-    required this.overDarkHero,
-    required this.scrollProgress,
+    required this.activeSectionListenable,
+    required this.overDarkHeroListenable,
+    required this.scrollProgressListenable,
     required this.onSelectSection,
     required this.onDownloadResume,
   });
 
   final ProfileData profile;
-  final PortfolioSectionId activeSection;
-  final bool overDarkHero;
-  final double scrollProgress;
+  final ValueNotifier<PortfolioSectionId> activeSectionListenable;
+  final ValueNotifier<bool> overDarkHeroListenable;
+  final ValueNotifier<double> scrollProgressListenable;
   final ValueChanged<PortfolioSectionId> onSelectSection;
   final VoidCallback onDownloadResume;
 
@@ -36,176 +38,184 @@ class PortfolioNavBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final double width = MediaQuery.sizeOf(context).width;
     final bool isDesktopNav = width >= AppBreakpoints.navDesktop;
-    final bool isDark = overDarkHero;
 
-    final Color bgColor = isDark
-        ? AppColors.darkBg.withValues(alpha: scrollProgress > 0.01 ? 0.84 : 0.56)
-        : Colors.white.withValues(alpha: 0.90);
-    final Color borderColor = isDark
-        ? Colors.white.withValues(alpha: 0.08)
-        : AppColors.lightBorder;
-    final Color textColor =
-        isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
+    return RepaintBoundary(
+      child: ValueListenableBuilder<bool>(
+        valueListenable: overDarkHeroListenable,
+        builder: (context, isDark, _) {
+          final Color bgColor = isDark
+              ? const Color(0xF007090F) // Crisp deep obsidian without GPU blur cost
+              : const Color(0xF7FFFFFF); // Crisp alabaster white
+          final Color borderColor = isDark
+              ? Colors.white.withValues(alpha: 0.08)
+              : AppColors.lightBorder;
+          final Color textColor =
+              isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
 
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-        child: AnimatedContainer(
-          duration: AppDurations.fast,
-          height: AppSpacing.navBarHeight,
-          decoration: BoxDecoration(
-            color: bgColor,
-            border: Border(bottom: BorderSide(color: borderColor)),
-          ),
-          child: Stack(
-            children: [
-              Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    maxWidth: AppBreakpoints.maxContentWidth + 140,
-                  ),
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: AppBreakpoints.horizontalPadding(width),
+          return AnimatedContainer(
+            duration: AppDurations.fast,
+            height: AppSpacing.navBarHeight,
+            decoration: BoxDecoration(
+              color: bgColor,
+              border: Border(bottom: BorderSide(color: borderColor)),
+              boxShadow: isDark
+                  ? null
+                  : [
+                      BoxShadow(
+                        color: const Color(0xFF0F172A).withValues(alpha: 0.05),
+                        blurRadius: 12,
+                        offset: const Offset(0, 3),
+                      ),
+                    ],
+            ),
+            child: Stack(
+              children: [
+                Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth: AppBreakpoints.maxContentWidth + 140,
                     ),
-                    child: Row(
-                      children: [
-                        // Brand mark
-                        Semantics(
-                          button: true,
-                          label: '${profile.fullName} — Home',
-                          child: InkWell(
-                            onTap: () => onSelectSection(PortfolioSectionId.home),
-                            borderRadius: BorderRadius.circular(10),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 4,
-                                vertical: 6,
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Container(
-                                    width: 34,
-                                    height: 34,
-                                    alignment: Alignment.center,
-                                    decoration: BoxDecoration(
-                                      gradient: AppColors.accentGradient,
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                    child: Text(
-                                      profile.initials,
-                                      style: AppTypography.monoLabel(
-                                        dark: true,
-                                        color: Colors.white,
-                                        size: 13,
-                                      ).copyWith(fontWeight: FontWeight.w700),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 10),
-                                  Text(
-                                    profile.fullName,
-                                    style: AppTypography.cardTitle(
-                                      dark: isDark,
-                                      size: 16,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: AppSpacing.md),
-                        if (isDesktopNav) ...[
-                          // Horizontal desktop section links (zoom- and font-scale-safe)
-                          Expanded(
-                            child: Align(
-                              alignment: Alignment.centerRight,
-                              child: SingleChildScrollView(
-                                scrollDirection: Axis.horizontal,
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: AppBreakpoints.horizontalPadding(width),
+                      ),
+                      child: Row(
+                        children: [
+                          // Custom glossy SB app icon brand mark
+                          Semantics(
+                            button: true,
+                            label: '${profile.fullName} — Home',
+                            child: InkWell(
+                              onTap: () =>
+                                  onSelectSection(PortfolioSectionId.home),
+                              borderRadius: BorderRadius.circular(10),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 4,
+                                  vertical: 6,
+                                ),
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    for (final PortfolioSectionId section
-                                        in PortfolioSectionId.values)
-                                      _NavLinkItem(
-                                        label: section.label,
-                                        isActive: activeSection == section,
+                                    const BrandLogoMark.appIcon(size: 36),
+                                    const SizedBox(width: 10),
+                                    Text(
+                                      profile.fullName,
+                                      style: AppTypography.cardTitle(
                                         dark: isDark,
-                                        onTap: () => onSelectSection(section),
+                                        size: 16,
                                       ),
+                                    ),
                                   ],
                                 ),
                               ),
                             ),
                           ),
-                          const SizedBox(width: AppSpacing.sm),
-                          _NavIconAction(
-                            icon: Icons.code_rounded,
-                            tooltip: 'GitHub',
-                            dark: isDark,
-                            onPressed: () =>
-                                ExternalLinkHelper.openUrl(profile.githubUrl),
-                          ),
-                          const SizedBox(width: 2),
-                          _NavIconAction(
-                            icon: Icons.work_outline_rounded,
-                            tooltip: 'LinkedIn',
-                            dark: isDark,
-                            onPressed: () =>
-                                ExternalLinkHelper.openUrl(profile.linkedinUrl),
-                          ),
-                          const SizedBox(width: AppSpacing.sm),
-                          PortfolioButton(
-                            label: 'Resume',
-                            icon: Icons.download_rounded,
-                            compact: true,
-                            variant: isDark
-                                ? PortfolioButtonVariant.primary
-                                : PortfolioButtonVariant.darkSolid,
-                            onPressed: onDownloadResume,
-                          ),
-                        ] else ...[
-                          const Spacer(),
-                          IconButton(
-                            tooltip: 'Download Resume',
-                            onPressed: onDownloadResume,
-                            icon: Icon(
-                              Icons.download_rounded,
-                              color: textColor,
-                              size: 20,
+                          const SizedBox(width: AppSpacing.md),
+                          if (isDesktopNav) ...[
+                            Expanded(
+                              child: Align(
+                                alignment: Alignment.centerRight,
+                                child: SingleChildScrollView(
+                                  scrollDirection: Axis.horizontal,
+                                  child: ValueListenableBuilder<PortfolioSectionId>(
+                                    valueListenable: activeSectionListenable,
+                                    builder: (context, activeSection, _) {
+                                      return Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          for (final PortfolioSectionId section
+                                              in PortfolioSectionId.values)
+                                            _NavLinkItem(
+                                              label: section.label,
+                                              isActive:
+                                                  activeSection == section,
+                                              dark: isDark,
+                                              onTap: () =>
+                                                  onSelectSection(section),
+                                            ),
+                                        ],
+                                      );
+                                    },
+                                  ),
+                                ),
+                              ),
                             ),
-                          ),
-                          IconButton(
-                            tooltip: 'Open navigation menu',
-                            onPressed: () => _openMobileMenu(context),
-                            icon: Icon(
-                              Icons.menu_rounded,
-                              color: textColor,
-                              size: 24,
+                            const SizedBox(width: AppSpacing.sm),
+                            _NavIconAction(
+                              icon: Icons.code_rounded,
+                              tooltip: 'GitHub',
+                              dark: isDark,
+                              onPressed: () =>
+                                  ExternalLinkHelper.openUrl(profile.githubUrl),
                             ),
-                          ),
+                            const SizedBox(width: 2),
+                            _NavIconAction(
+                              icon: Icons.work_outline_rounded,
+                              tooltip: 'LinkedIn',
+                              dark: isDark,
+                              onPressed: () => ExternalLinkHelper.openUrl(
+                                profile.linkedinUrl,
+                              ),
+                            ),
+                            const SizedBox(width: AppSpacing.sm),
+                            PortfolioButton(
+                              label: 'Resume',
+                              icon: Icons.download_rounded,
+                              compact: true,
+                              variant: isDark
+                                  ? PortfolioButtonVariant.primary
+                                  : PortfolioButtonVariant.darkSolid,
+                              onPressed: onDownloadResume,
+                            ),
+                          ] else ...[
+                            const Spacer(),
+                            IconButton(
+                              tooltip: 'Download Resume',
+                              onPressed: onDownloadResume,
+                              icon: Icon(
+                                Icons.download_rounded,
+                                color: textColor,
+                                size: 20,
+                              ),
+                            ),
+                            IconButton(
+                              tooltip: 'Open navigation menu',
+                              onPressed: () => _openMobileMenu(context),
+                              icon: Icon(
+                                Icons.menu_rounded,
+                                color: textColor,
+                                size: 24,
+                              ),
+                            ),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
                   ),
                 ),
-              ),
-              // Reading progress hairline docked at the bottom edge
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 0,
-                child: ScrollProgressBar(progress: scrollProgress),
-              ),
-            ],
-          ),
-        ),
+                // Only this tiny 2px hairline repaints during scroll.
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: ValueListenableBuilder<double>(
+                    valueListenable: scrollProgressListenable,
+                    builder: (context, progress, _) {
+                      return ScrollProgressBar(progress: progress);
+                    },
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
       ),
     );
   }
 
   void _openMobileMenu(BuildContext context) {
+    final PortfolioSectionId activeSection = activeSectionListenable.value;
     showGeneralDialog<void>(
       context: context,
       barrierDismissible: true,
@@ -228,23 +238,7 @@ class PortfolioNavBar extends StatelessWidget {
                       padding: const EdgeInsets.fromLTRB(20, 16, 12, 16),
                       child: Row(
                         children: [
-                          Container(
-                            width: 32,
-                            height: 32,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              gradient: AppColors.accentGradient,
-                              borderRadius: BorderRadius.circular(9),
-                            ),
-                            child: Text(
-                              profile.initials,
-                              style: AppTypography.monoLabel(
-                                dark: true,
-                                color: Colors.white,
-                                size: 12,
-                              ).copyWith(fontWeight: FontWeight.w700),
-                            ),
-                          ),
+                          const BrandLogoMark.appIcon(size: 34),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(

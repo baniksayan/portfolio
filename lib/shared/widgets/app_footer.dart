@@ -6,6 +6,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/utils/external_link_helper.dart';
 import '../../data/models/profile_data.dart';
+import 'brand_logo_mark.dart';
 
 /// Clean dark-anchored footer completing the Hybrid Premium rhythm.
 class AppFooter extends StatelessWidget {
@@ -46,23 +47,7 @@ class AppFooter extends StatelessWidget {
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Container(
-                        width: 28,
-                        height: 28,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          gradient: AppColors.accentGradient,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text(
-                          profile.initials,
-                          style: AppTypography.monoLabel(
-                            dark: true,
-                            color: Colors.white,
-                            size: 11,
-                          ).copyWith(fontWeight: FontWeight.w700),
-                        ),
-                      ),
+                      const BrandLogoMark.appIcon(size: 32),
                       const SizedBox(width: 10),
                       Flexible(
                         child: Text(

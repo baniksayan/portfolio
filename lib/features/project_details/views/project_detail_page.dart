@@ -115,6 +115,7 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> {
         backgroundColor: AppColors.lightBg,
         body: SingleChildScrollView(
           controller: _scrollController,
+          physics: const ClampingScrollPhysics(),
           child: Column(
             children: [
               // Dark case-study header band

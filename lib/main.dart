@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -7,7 +9,31 @@ import 'core/theme/app_theme.dart';
 import 'core/theme/app_typography.dart';
 import 'data/repositories/portfolio_repository.dart';
 import 'features/home/controllers/portfolio_controller.dart';
+import 'shared/widgets/brand_logo_mark.dart';
 import 'shared/widgets/primary_button.dart';
+
+/// Smooth web scroll behavior supporting mouse, trackpad, touch, and stylus
+/// without heavy overscroll glow/stretch repainting.
+class _PortfolioScrollBehavior extends MaterialScrollBehavior {
+  const _PortfolioScrollBehavior();
+
+  @override
+  Set<PointerDeviceKind> get dragDevices => const <PointerDeviceKind>{
+        PointerDeviceKind.touch,
+        PointerDeviceKind.mouse,
+        PointerDeviceKind.trackpad,
+        PointerDeviceKind.stylus,
+      };
+
+  @override
+  Widget buildOverscrollIndicator(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) {
+    return child;
+  }
+}
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -75,6 +101,7 @@ class _PortfolioAppState extends State<PortfolioApp> {
         title: 'Sayan Banik | Flutter Developer & UI/UX Engineer',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light(),
+        scrollBehavior: const _PortfolioScrollBehavior(),
         routerConfig: router,
       );
     }
@@ -123,29 +150,13 @@ class _PortfolioAppState extends State<PortfolioApp> {
                 );
               }
 
-              return Center(
+              return const Center(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Container(
-                      width: 48,
-                      height: 48,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        gradient: AppColors.accentGradient,
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: Text(
-                        'SB',
-                        style: AppTypography.monoLabel(
-                          dark: true,
-                          color: Colors.white,
-                          size: 17,
-                        ).copyWith(fontWeight: FontWeight.w700),
-                      ),
-                    ),
-                    const SizedBox(height: 18),
-                    const SizedBox(
+                    BrandLogoMark.transparent(width: 158, height: 110),
+                    SizedBox(height: 18),
+                    SizedBox(
                       width: 140,
                       child: LinearProgressIndicator(
                         minHeight: 2,
