@@ -1,0 +1,138 @@
+{
+  "repositories": [
+    {
+      "name": "Paper-Pen-Publishing-House",
+      "url": "https://github.com/baniksayan/Paper-Pen-Publishing-House",
+      "language": "Dart",
+      "updatedAt": "2026-12-16",
+      "stars": 0,
+      "forks": 0,
+      "category": "Business Web",
+      "description": "Responsive Flutter Web presence for Paper Pen Publishing House featuring book showcases, brand storytelling, and book-fair sections.",
+      "topics": [
+        "flutter-web",
+        "dart",
+        "go-router"
+      ]
+    },
+    {
+      "name": "ISBN-Book-Price-Scanner-App",
+      "url": "https://github.com/baniksayan/ISBN-Book-Price-Scanner-App",
+      "language": "Dart",
+      "updatedAt": "2026-12-14",
+      "stars": 0,
+      "forks": 0,
+      "category": "Flutter App",
+      "description": "Book identification and price lookup app combining ISBN barcode scanning, manual search, and offline local storage.",
+      "topics": [
+        "flutter",
+        "barcode-scanner",
+        "offline-first"
+      ]
+    },
+    {
+      "name": "BookFair-Manager",
+      "url": "https://github.com/baniksayan/BookFair-Manager",
+      "language": "Dart",
+      "updatedAt": "2026-12-02",
+      "stars": 0,
+      "forks": 0,
+      "category": "Flutter App",
+      "description": "Companion book fair management app built with Riverpod, GoRouter, Hive persistence, and PDF/Excel export support.",
+      "topics": [
+        "flutter",
+        "riverpod",
+        "hive"
+      ]
+    },
+    {
+      "name": "dating_app",
+      "url": "https://github.com/baniksayan/dating_app",
+      "language": "Dart",
+      "updatedAt": "2026-08-18",
+      "stars": 0,
+      "forks": 0,
+      "category": "Experimental",
+      "description": "iOS-first Flutter dating app exploration with Riverpod, Dio API client, Hive storage, and guided onboarding.",
+      "topics": [
+        "flutter",
+        "riverpod",
+        "ios-first"
+      ]
+    },
+    {
+      "name": "ecommerce_project",
+      "url": "https://github.com/baniksayan/ecommerce_project",
+      "language": "Dart",
+      "updatedAt": "2026-06-02",
+      "stars": 0,
+      "forks": 0,
+      "category": "Flutter App",
+      "description": "Local grocery and daily essentials delivery app (Mandal Variety) built with Flutter and MVVM architecture.",
+      "topics": [
+        "flutter",
+        "mvvm",
+        "ecommerce"
+      ]
+    },
+    {
+      "name": "SmartSplit",
+      "url": "https://github.com/baniksayan/SmartSplit",
+      "language": "Dart",
+      "updatedAt": "2025-11-20",
+      "stars": 0,
+      "forks": 0,
+      "category": "Cross-Platform",
+      "description": "Intelligent Expense Splitting & Tracking Application",
+      "topics": [
+        "flutter",
+        "mvvm",
+        "cross-platform"
+      ]
+    },
+    {
+      "name": "E-commerce",
+      "url": "https://github.com/baniksayan/E-commerce",
+      "language": "Dart",
+      "updatedAt": "2025-07-30",
+      "stars": 0,
+      "forks": 0,
+      "category": "Flutter App",
+      "description": "A modern Flutter mobile application built with clean UI, smooth animations, and scalable architecture.",
+      "topics": [
+        "flutter",
+        "animations",
+        "ui"
+      ]
+    },
+    {
+      "name": "crm",
+      "url": "https://github.com/baniksayan/crm",
+      "language": "HTML",
+      "updatedAt": "2025-07-22",
+      "stars": 0,
+      "forks": 1,
+      "category": "Web UI",
+      "description": "Modern CRM dashboard for management with user administration, store oversight, and analytics.",
+      "topics": [
+        "html",
+        "dashboard",
+        "crm"
+      ]
+    },
+    {
+      "name": "Java_Programs_MCS-024_IGNOU",
+      "url": "https://github.com/baniksayan/Java_Programs_MCS-024_IGNOU",
+      "language": "Java",
+      "updatedAt": "2024-07-07",
+      "stars": 0,
+      "forks": 0,
+      "category": "Academic",
+      "description": "A detailed repository of Java QnA with Programs from IGNOU, useful for academic and revision purposes.",
+      "topics": [
+        "java",
+        "ignou"
+      ]
+    }
+  ]
+}

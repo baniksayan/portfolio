@@ -1,0 +1,70 @@
+{
+  "fullName": "Sayan Banik",
+  "initials": "SB",
+  "title": "Flutter Developer | UI/UX Engineer",
+  "location": "Kolkata, West Bengal, India",
+  "experienceStartDate": "2025-06-01",
+  "heroHeadline": "Building Digital Experiences That Make an Impact.",
+  "heroSubtitle": "I'm Sayan Banik, a Flutter Developer specializing in responsive cross-platform applications, modern UI/UX implementation and scalable application architecture.",
+  "animatedRoles": [
+    "Flutter Developer",
+    "UI/UX Engineer",
+    "Cross-Platform App Developer",
+    "Application Developer"
+  ],
+  "aboutParagraphs": [
+    "I'm a Flutter Developer with professional experience since June 2025, focused on building responsive, scalable and high-performance applications.",
+    "My experience includes enterprise field-service applications, restaurant POS systems, e-commerce platforms, book scanning applications and business websites.",
+    "I enjoy transforming complex requirements and Figma designs into polished interfaces across mobile, tablet and web platforms.",
+    "Beyond UI implementation, I also work with REST API integration, application architecture, state management, debugging, testing and application release workflows.",
+    "I continuously explore new technologies and enjoy building practical products that solve real-world problems."
+  ],
+  "technicalInterests": [
+    "Responsive Mobile & Tablet Layouts",
+    "Figma-to-Flutter Design Systems",
+    "MVVM & Feature-First Architecture",
+    "Offline-First Local Persistence (Hive)",
+    "REST API Integration & State Management",
+    "Cross-Platform Web & Desktop Delivery"
+  ],
+  "developmentPhilosophy": [
+    "Build reusable components once so product teams can scale interfaces without inconsistency.",
+    "Respect each platform's natural aspect ratio and interaction ergonomics instead of stretching layouts.",
+    "Separate data, state, and presentation cleanly so applications remain testable and maintainable over years.",
+    "Deliver honest, production-ready engineering focused on clarity, accessibility, and real-world workflows."
+  ],
+  "careerTimeline": [
+    {
+      "period": "Jun 2025 – Present",
+      "title": "Flutter UI/UX Implementation Developer · Wizard Communications Pvt. Ltd.",
+      "description": "Building responsive mobile and tablet enterprise workflows, translating Figma designs into Flutter UI, integrating REST APIs, and supporting testing and release pipelines."
+    },
+    {
+      "period": "2024 – 2025",
+      "title": "Independent Cross-Platform Product Development",
+      "description": "Architected personal and business applications including Mandal Variety, SmartSplit, ISBN Book Price Scanner, BookFair Manager, and an iOS-first dating application."
+    },
+    {
+      "period": "2022 – Present",
+      "title": "Paper Pen Publishing House · Digital & Community Initiative",
+      "description": "Designed and developed a warm, responsive Flutter Web presence for publishing and book-fair outreach across North Bengal."
+    }
+  ],
+  "email": "sayanbanikcob@gmail.com",
+  "githubUrl": "https://github.com/baniksayan",
+  "githubHandle": "github.com/baniksayan",
+  "linkedinUrl": "https://www.linkedin.com/in/sayan-banik",
+  "linkedinHandle": "linkedin.com/in/sayan-banik",
+  "resumeAssetPath": "assets/documents/sayan_banik_resume.pdf",
+  "resumeDownloadFilename": "Sayan_Banik_Resume.pdf",
+  "portraitAssetPath": "assets/images/profile/portrait.jpg",
+  "portraitFallbackPaths": [
+    "assets/images/profile/portrait.webp",
+    "assets/images/profile/portrait.png",
+    "assets/images/profile/avatar.jpg",
+    "assets/images/profile/avatar.png"
+  ],
+  "aboutImageAssetPath": "assets/images/about/workspace.jpg",
+  "contactHeadline": "Have an idea? Let's build something great.",
+  "contactSubtitle": "Open to Flutter development opportunities, cross-platform UI/UX engineering collaborations, and product conversations."
+}

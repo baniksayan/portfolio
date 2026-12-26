@@ -1,0 +1,44 @@
+{
+  "certifications": [
+    {
+      "id": "simplilearn-flutter",
+      "title": "Introduction to Flutter Course",
+      "issuer": "Simplilearn SkillUp",
+      "issuedDate": null,
+      "credentialId": null,
+      "credentialUrl": null,
+      "assetPath": "assets/certificates/simplilearn_flutter.png",
+      "recommendedDimensions": "1600 × 1131 px"
+    },
+    {
+      "id": "ibm-html",
+      "title": "Create a Simple Web Page with HTML in 10 Minutes",
+      "issuer": "IBM",
+      "issuedDate": "July 2024",
+      "credentialId": "5a87836a5ed84315bedbf89134acded0",
+      "credentialUrl": null,
+      "assetPath": "assets/certificates/ibm_html.png",
+      "recommendedDimensions": "1600 × 1131 px"
+    },
+    {
+      "id": "linkedin-genai",
+      "title": "What Is Generative AI?",
+      "issuer": "LinkedIn",
+      "issuedDate": "July 2024",
+      "credentialId": null,
+      "credentialUrl": null,
+      "assetPath": "assets/certificates/linkedin_generative_ai.png",
+      "recommendedDimensions": "1600 × 1131 px"
+    },
+    {
+      "id": "microsoft-365",
+      "title": "What Is Microsoft 365?",
+      "issuer": "Microsoft 365",
+      "issuedDate": "January 2024",
+      "credentialId": null,
+      "credentialUrl": null,
+      "assetPath": "assets/certificates/microsoft_365.png",
+      "recommendedDimensions": "1600 × 1131 px"
+    }
+  ]
+}

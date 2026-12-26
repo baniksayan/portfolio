@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=Edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Sayan Banik | Flutter Developer &amp; UI/UX Engineer</title>
+  <meta name="description" content="Explore the portfolio of Sayan Banik, a Flutter Developer specializing in responsive cross-platform applications, UI/UX implementation, application architecture and modern software development.">
+  <meta name="author" content="Sayan Banik">
+  <meta name="keywords" content="Sayan Banik, Flutter Developer, UI/UX Engineer, Dart, Cross-Platform Apps, Tablet UI, Kolkata, Mobile Developer, Portfolio">
+  <meta name="theme-color" content="#07090F">
+  <link rel="canonical" href="https://baniksayan.github.io/portfolio/">
+
+  <!-- Open Graph / Social Sharing -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Sayan Banik — Developer Portfolio">
+  <meta property="og:title" content="Sayan Banik | Flutter Developer &amp; UI/UX Engineer">
+  <meta property="og:description" content="Responsive cross-platform Flutter applications, mobile and tablet UI/UX implementations, enterprise field-service experience, and personal software projects.">
+  <meta property="og:url" content="https://baniksayan.github.io/portfolio/">
+  <!-- Optional: upload a 1200x630 social preview image to web/og-preview.png -->
+  <meta property="og:image" content="https://baniksayan.github.io/portfolio/icons/Icon-512.png">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Sayan Banik | Flutter Developer &amp; UI/UX Engineer">
+  <meta name="twitter:description" content="Flutter Developer &amp; UI/UX Engineer specializing in responsive mobile, tablet, web, and desktop applications.">
+  <meta name="twitter:image" content="https://baniksayan.github.io/portfolio/icons/Icon-512.png">
+
+  <!-- iOS & PWA metadata -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Sayan Banik">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="manifest" href="manifest.json">
+
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #07090F;
+      color: #F8FAFC;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
+    }
+    #app-splash {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      background: linear-gradient(135deg, #07090F 0%, #0B1120 55%, #0F172A 100%);
+      transition: opacity 0.25s ease;
+      z-index: 9999;
+    }
+    #app-splash .mark {
+      width: 52px;
+      height: 52px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #2563EB, #4F46E5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: 0.5px;
+      color: #FFFFFF;
+      box-shadow: 0 12px 30px rgba(37, 99, 235, 0.35);
+    }
+    #app-splash .bar {
+      width: 128px;
+      height: 2px;
+      background: #1E293B;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    #app-splash .bar::after {
+      content: "";
+      display: block;
+      width: 48%;
+      height: 100%;
+      background: linear-gradient(90deg, #3B82F6, #6366F1);
+      animation: sb-slide 1.1s ease-in-out infinite;
+    }
+    @keyframes sb-slide {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(260%); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #app-splash .bar::after { animation: none; width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app-splash" aria-label="Loading Sayan Banik Portfolio">
+    <div class="mark">SB</div>
+    <div class="bar"></div>
+  </div>
+
+  <noscript>
+    <main style="max-width: 680px; margin: 48px auto; padding: 24px; line-height: 1.6;">
+      <h1>Sayan Banik — Flutter Developer &amp; UI/UX Engineer</h1>
+      <p>Personal portfolio showcasing responsive cross-platform Flutter applications, mobile and tablet UI/UX implementations, enterprise field-service experience at Wizard Communications Pvt. Ltd., and personal projects.</p>
+      <p>Location: Kolkata, West Bengal, India · Email: sayanbanikcob@gmail.com</p>
+      <p><a style="color:#60A5FA" href="https://github.com/baniksayan">GitHub</a> · <a style="color:#60A5FA" href="https://www.linkedin.com/in/sayan-banik">LinkedIn</a></p>
+    </main>
+  </noscript>
+
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      var splash = document.getElementById('app-splash');
+      if (splash) {
+        splash.style.opacity = '0';
+        setTimeout(function () { splash.remove(); }, 280);
+      }
+    });
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

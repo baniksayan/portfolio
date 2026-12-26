@@ -1,0 +1,123 @@
+{
+  "categories": [
+    {
+      "id": "programming",
+      "title": "Programming",
+      "iconKey": "terminal",
+      "description": "Core languages for cross-platform applications and web markup.",
+      "skills": [
+        "Dart",
+        "HTML"
+      ]
+    },
+    {
+      "id": "framework",
+      "title": "Framework",
+      "iconKey": "layers",
+      "description": "Production UI toolkit powering mobile, tablet, web, and desktop builds.",
+      "skills": [
+        "Flutter"
+      ]
+    },
+    {
+      "id": "architecture",
+      "title": "Architecture",
+      "iconKey": "account_tree",
+      "description": "Scalable separation of presentation, business logic, and data sources.",
+      "skills": [
+        "MVVM",
+        "Clean Architecture",
+        "Feature-First Architecture"
+      ]
+    },
+    {
+      "id": "state-management",
+      "title": "State Management",
+      "iconKey": "sync_alt",
+      "description": "Predictable reactive state across complex multi-screen flows.",
+      "skills": [
+        "Riverpod",
+        "Provider"
+      ]
+    },
+    {
+      "id": "storage",
+      "title": "Database & Storage",
+      "iconKey": "storage",
+      "description": "Fast offline-first persistence and lightweight device preferences.",
+      "skills": [
+        "Hive",
+        "SharedPreferences"
+      ]
+    },
+    {
+      "id": "api",
+      "title": "API Integration",
+      "iconKey": "cloud",
+      "description": "Typed REST communication, authentication flows, and JSON serialization.",
+      "skills": [
+        "REST APIs",
+        "Dio",
+        "JSON Parsing",
+        "Authentication",
+        "API Integration"
+      ]
+    },
+    {
+      "id": "ui-ux",
+      "title": "UI/UX Implementation",
+      "iconKey": "design_services",
+      "description": "Faithful Figma translation engineered for phones, tablets, and browsers.",
+      "skills": [
+        "Figma",
+        "Responsive Design",
+        "Material Design",
+        "iOS-Inspired UI",
+        "Tablet UI",
+        "Adaptive Layouts"
+      ]
+    },
+    {
+      "id": "tools",
+      "title": "Tools & Workflow",
+      "iconKey": "build",
+      "description": "Daily engineering, inspection, collaboration, and version control tooling.",
+      "skills": [
+        "Android Studio",
+        "Xcode",
+        "VS Code",
+        "Git",
+        "GitHub",
+        "Postman"
+      ]
+    },
+    {
+      "id": "platforms",
+      "title": "Platforms",
+      "iconKey": "devices",
+      "description": "Multi-platform delivery spanning handheld, tablet, web, and desktop.",
+      "skills": [
+        "Android",
+        "iOS",
+        "Flutter Web",
+        "macOS",
+        "Windows",
+        "Linux"
+      ]
+    },
+    {
+      "id": "testing-deployment",
+      "title": "Testing & Deployment",
+      "iconKey": "verified",
+      "description": "Quality checks, diagnostics, and store release preparation workflows.",
+      "skills": [
+        "Unit Testing",
+        "Widget Testing",
+        "Debugging",
+        "Google Play Console",
+        "TestFlight",
+        "App Store Connect"
+      ]
+    }
+  ]
+}

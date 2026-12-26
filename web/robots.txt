@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://baniksayan.github.io/portfolio/sitemap.xml

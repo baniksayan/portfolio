@@ -1,0 +1,955 @@
+{
+  "projects": [
+    {
+      "id": "serviceworks",
+      "title": "ServiceWorks / SWOpsCenter",
+      "subtitle": "Enterprise Field Service & Operations Management Application",
+      "category": "Professional",
+      "status": "Ongoing",
+      "featured": true,
+      "isConfidential": true,
+      "company": "Wizard Communications Pvt. Ltd.",
+      "projectType": "Enterprise Field Service & Operations Management",
+      "architecture": "Responsive Mobile & Tablet Flutter Architecture",
+      "startDate": "June 2025",
+      "endDate": "Present",
+      "accentHex": "#2563EB",
+      "description": "An enterprise field-service and operations management application designed to support operational workflows, technician management, job scheduling, dispatching and customer service operations.\n\nContributed to responsive Flutter UI/UX implementation across mobile and tablet platforms, working on complex operational interfaces and application workflows.",
+      "roleSummary": "Contributed as a Flutter UI/UX Implementation Developer on responsive mobile and tablet interfaces, translating Figma specifications into reusable components and integrating REST API workflows.",
+      "confidentialityNotice": "ServiceWorks is a US company's proprietary enterprise product. Source code and live operational data are confidential. Only authorized, sanitized screenshots, blurred sensitive details, or demonstration visuals may be displayed here.",
+      "highlights": [
+        "Maintains strictly separate mobile and tablet UI showcases to preserve authentic screen proportions.",
+        "Supports dense operational workflows including dispatch boards, route management, and job tracking.",
+        "Built reusable Flutter UI components engineered for consistency across phone and tablet screen widths."
+      ],
+      "features": [
+        "Dashboard",
+        "Scheduling",
+        "Dispatch management",
+        "Job tracking",
+        "Route management",
+        "Technician operations",
+        "Customer details",
+        "Tickets and services",
+        "Products and payments",
+        "Media and files"
+      ],
+      "technologies": [
+        "Flutter",
+        "Dart",
+        "Hive",
+        "REST APIs",
+        "JSON",
+        "Figma"
+      ],
+      "platforms": [
+        "Android",
+        "iOS",
+        "Tablet"
+      ],
+      "repositoryUrl": null,
+      "liveUrl": null,
+      "cover": {
+        "id": "sw-cover",
+        "title": "ServiceWorks / SWOpsCenter — Cover Preview",
+        "assetPath": "assets/projects/serviceworks/tablet/dashboard.png",
+        "expectedFilename": "dashboard.png",
+        "aspectRatio": 1.333,
+        "recommendedDimensions": "2048 × 1536 px (sanitized)",
+        "deviceType": "tablet",
+        "orientation": "landscape",
+        "wireframeKind": "tablet_ops"
+      },
+      "galleryGroups": [
+        {
+          "id": "mobile",
+          "label": "Mobile",
+          "deviceType": "mobile",
+          "description": "Dedicated portrait phone showcase for field technician workflows. Never stretched to represent tablet screens.",
+          "items": [
+            {
+              "id": "sw-m-dashboard",
+              "title": "Mobile Dashboard",
+              "assetPath": "assets/projects/serviceworks/mobile/dashboard.png",
+              "expectedFilename": "dashboard.png",
+              "aspectRatio": 0.4615,
+              "recommendedDimensions": "1080 × 2340 px",
+              "deviceType": "mobile",
+              "orientation": "portrait",
+              "wireframeKind": "dashboard",
+              "description": "Technician daily overview with assigned job summary and quick operational actions."
+            },
+            {
+              "id": "sw-m-job-details",
+              "title": "Job Details",
+              "assetPath": "assets/projects/serviceworks/mobile/job_details.png",
+              "expectedFilename": "job_details.png",
+              "aspectRatio": 0.4615,
+              "recommendedDimensions": "1080 × 2340 px",
+              "deviceType": "mobile",
+              "orientation": "portrait",
+              "wireframeKind": "list_detail",
+              "description": "Structured job overview covering services, products, notes, media, and status updates."
+            },
+            {
+              "id": "sw-m-scheduling",
+              "title": "Mobile Scheduling",
+              "assetPath": "assets/projects/serviceworks/mobile/scheduling.png",
+              "expectedFilename": "scheduling.png",
+              "aspectRatio": 0.4615,
+              "recommendedDimensions": "1080 × 2340 px",
+              "deviceType": "mobile",
+              "orientation": "portrait",
+              "wireframeKind": "calendar",
+              "description": "Compact agenda and calendar view built for fast field navigation on phones."
+            },
+            {
+              "id": "sw-m-technician",
+              "title": "Technician Workflows",
+              "assetPath": "assets/projects/serviceworks/mobile/technician_workflows.png",
+              "expectedFilename": "technician_workflows.png",
+              "aspectRatio": 0.4615,
+              "recommendedDimensions": "1080 × 2340 px",
+              "deviceType": "mobile",
+              "orientation": "portrait",
+              "wireframeKind": "checklist",
+              "description": "Step-by-step on-site execution screens with clear action hierarchy and touch targets."
+            },
+            {
+              "id": "sw-m-tickets",
+              "title": "Tickets & Services",
+              "assetPath": "assets/projects/serviceworks/mobile/tickets.png",
+              "expectedFilename": "tickets.png",
+              "aspectRatio": 0.4615,
+              "recommendedDimensions": "1080 × 2340 px",
+              "deviceType": "mobile",
+              "orientation": "portrait",
+              "wireframeKind": "list_detail",
+              "description": "Service ticket listing, line items, and status filtering for mobile users."
+            },
+            {
+              "id": "sw-m-customer",
+              "title": "Customer Details",
+              "assetPath": "assets/projects/serviceworks/mobile/customer_details.png",
+              "expectedFilename": "customer_details.png",
+              "aspectRatio": 0.4615,
+              "recommendedDimensions": "1080 × 2340 px",
+              "deviceType": "mobile",
+              "orientation": "portrait",
+              "wireframeKind": "profile",
+              "description": "Sanitized customer profile and service history layout."
+            }
+          ]
+        },
+        {
+          "id": "tablet",
+          "label": "Tablet",
+          "deviceType": "tablet",
+          "description": "Dedicated landscape tablet showcase engineered for multi-pane dispatch, scheduling, and operations management.",
+          "items": [
+            {
+              "id": "sw-t-dashboard",
+              "title": "Tablet Dashboard",
+              "assetPath": "assets/projects/serviceworks/tablet/dashboard.png",
+              "expectedFilename": "dashboard.png",
+              "aspectRatio": 1.333,
+              "recommendedDimensions": "2048 × 1536 px",
+              "deviceType": "tablet",
+              "orientation": "landscape",
+              "wireframeKind": "tablet_ops",
+              "description": "Multi-column operations hub tailored for larger tablet canvases."
+            },
+            {
+              "id": "sw-t-scheduler",
+              "title": "Tablet Scheduling",
+              "assetPath": "assets/projects/serviceworks/tablet/scheduler.png",
+              "expectedFilename": "scheduler.png",
+              "aspectRatio": 1.333,
+              "recommendedDimensions": "2048 × 1536 px",
+              "deviceType": "tablet",
+              "orientation": "landscape",
+              "wireframeKind": "calendar_wide",
+              "description": "Expanded schedule board displaying technician timelines and job slots simultaneously."
+            },
+            {
+              "id": "sw-t-dispatch",
+              "title": "Dispatch Management",
+              "assetPath": "assets/projects/serviceworks/tablet/dispatch.png",
+              "expectedFilename": "dispatch.png",
+              "aspectRatio": 1.333,
+              "recommendedDimensions": "2048 × 1536 px",
+              "deviceType": "tablet",
+              "orientation": "landscape",
+              "wireframeKind": "split_board",
+              "description": "Split-pane assignment workflow for dispatching jobs and monitoring status."
+            },
+            {
+              "id": "sw-t-jobs",
+              "title": "Job Management",
+              "assetPath": "assets/projects/serviceworks/tablet/job_management.png",
+              "expectedFilename": "job_management.png",
+              "aspectRatio": 1.333,
+              "recommendedDimensions": "2048 × 1536 px",
+              "deviceType": "tablet",
+              "orientation": "landscape",
+              "wireframeKind": "table_wide",
+              "description": "Master-detail job inspection including line items, files, and payment actions."
+            },
+            {
+              "id": "sw-t-routes",
+              "title": "Route Management",
+              "assetPath": "assets/projects/serviceworks/tablet/routes.png",
+              "expectedFilename": "routes.png",
+              "aspectRatio": 1.333,
+              "recommendedDimensions": "2048 × 1536 px",
+              "deviceType": "tablet",
+              "orientation": "landscape",
+              "wireframeKind": "map_split",
+              "description": "Spatial route overview paired with technician stop queues."
+            },
+            {
+              "id": "sw-t-ops",
+              "title": "Operational Workflows",
+              "assetPath": "assets/projects/serviceworks/tablet/operations.png",
+              "expectedFilename": "operations.png",
+              "aspectRatio": 1.333,
+              "recommendedDimensions": "2048 × 1536 px",
+              "deviceType": "tablet",
+              "orientation": "landscape",
+              "wireframeKind": "tablet_ops",
+              "description": "Additional tablet operational tools including products, payments, and media."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "whizeats-pro",
+      "title": "WhizEats Pro",
+      "subtitle": "Restaurant POS & Kitchen Management System",
+      "category": "Professional",
+      "status": "Ongoing",
+      "featured": true,
+      "isConfidential": true,
+      "company": "Wizard Communications Pvt. Ltd.",
+      "projectType": "Restaurant POS & Management System",
+      "architecture": "Tablet POS & KDS Flutter Interface",
+      "startDate": "2025",
+      "endDate": "Present",
+      "accentHex": "#4F46E5",
+      "description": "A restaurant point-of-sale application designed to support waiter operations, table management, order processing, kitchen communication, billing and payment workflows.",
+      "roleSummary": "Contributed to responsive tablet POS interfaces, table and order management workflows, billing layouts, and Kitchen Display System (KDS) UI implementation.",
+      "confidentialityNotice": "WhizEats Pro is a professional company project. Proprietary source code is not published here; only authorized demonstration visuals may be uploaded.",
+      "highlights": [
+        "Separates front-of-house tablet POS workflows from the dedicated Kitchen Display System (KDS) gallery.",
+        "Optimized touch ergonomics for fast waiter table selection, KOT generation, and split-second billing."
+      ],
+      "features": [
+        "Waiter dashboard",
+        "Table management",
+        "Table statuses",
+        "Order management",
+        "KOT generation",
+        "Billing",
+        "Payments",
+        "Restaurant operations",
+        "Tablet layouts",
+        "Kitchen Display System"
+      ],
+      "technologies": [
+        "Flutter",
+        "Dart",
+        "REST APIs",
+        "Figma"
+      ],
+      "platforms": [
+        "Tablet",
+        "Android",
+        "iOS"
+      ],
+      "repositoryUrl": null,
+      "liveUrl": null,
+      "cover": {
+        "id": "we-cover",
+        "title": "WhizEats Pro — Tablet POS Preview",
+        "assetPath": "assets/projects/whizeats_pro/table_management.png",
+        "expectedFilename": "table_management.png",
+        "aspectRatio": 1.333,
+        "recommendedDimensions": "2048 × 1536 px (sanitized)",
+        "deviceType": "tablet",
+        "orientation": "landscape",
+        "wireframeKind": "pos_grid"
+      },
+      "galleryGroups": [
+        {
+          "id": "pos-tablet",
+          "label": "POS Tablet",
+          "deviceType": "tablet",
+          "description": "Waiter-facing tablet screens covering floor tables, order entry, KOT dispatch, and billing.",
+          "items": [
+            {
+              "id": "we-waiter",
+              "title": "Waiter Dashboard",
+              "assetPath": "assets/projects/whizeats_pro/waiter_dashboard.png",
+              "expectedFilename": "waiter_dashboard.png",
+              "aspectRatio": 1.333,
+              "recommendedDimensions": "2048 × 1536 px",
+              "deviceType": "tablet",
+              "orientation": "landscape",
+              "wireframeKind": "tablet_ops",
+              "description": "Shift overview for active orders, floor summary, and quick table lookup."
+            },
+            {
+              "id": "we-tables",
+              "title": "Table Management & Statuses",
+              "assetPath": "assets/projects/whizeats_pro/table_management.png",
+              "expectedFilename": "table_management.png",
+              "aspectRatio": 1.333,
+              "recommendedDimensions": "2048 × 1536 px",
+              "deviceType": "tablet",
+              "orientation": "landscape",
+              "wireframeKind": "pos_grid",
+              "description": "Color-coded dining floor grid indicating occupied, vacant, reserved, and billed tables."
+            },
+            {
+              "id": "we-orders",
+              "title": "Order Management & KOT",
+              "assetPath": "assets/projects/whizeats_pro/order_management.png",
+              "expectedFilename": "order_management.png",
+              "aspectRatio": 1.333,
+              "recommendedDimensions": "2048 × 1536 px",
+              "deviceType": "tablet",
+              "orientation": "landscape",
+              "wireframeKind": "split_board",
+              "description": "Fast menu categorization paired with live order cart and KOT generation controls."
+            },
+            {
+              "id": "we-billing",
+              "title": "Billing & Payments",
+              "assetPath": "assets/projects/whizeats_pro/billing_payments.png",
+              "expectedFilename": "billing_payments.png",
+              "aspectRatio": 1.333,
+              "recommendedDimensions": "2048 × 1536 px",
+              "deviceType": "tablet",
+              "orientation": "landscape",
+              "wireframeKind": "table_wide",
+              "description": "Itemized receipt breakdown, tax calculation summary, and settlement flows."
+            }
+          ]
+        },
+        {
+          "id": "kds",
+          "label": "Kitchen Display (KDS)",
+          "deviceType": "kds",
+          "description": "Dedicated Kitchen Display System views optimized for glanceable ticket tracking and prep status updates.",
+          "items": [
+            {
+              "id": "we-kds-board",
+              "title": "KDS Active Orders Board",
+              "assetPath": "assets/projects/whizeats_pro/kds/active_orders.png",
+              "expectedFilename": "active_orders.png",
+              "aspectRatio": 1.778,
+              "recommendedDimensions": "1920 × 1080 px",
+              "deviceType": "kds",
+              "orientation": "landscape",
+              "wireframeKind": "kds_board",
+              "description": "High-contrast kitchen ticket queue designed for landscape kitchen monitors."
+            },
+            {
+              "id": "we-kds-status",
+              "title": "KDS Ticket Status Flow",
+              "assetPath": "assets/projects/whizeats_pro/kds/ticket_status.png",
+              "expectedFilename": "ticket_status.png",
+              "aspectRatio": 1.778,
+              "recommendedDimensions": "1920 × 1080 px",
+              "deviceType": "kds",
+              "orientation": "landscape",
+              "wireframeKind": "kds_board",
+              "description": "Prep progression and order completion states synchronized with front-of-house POS."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "paper-pen",
+      "title": "Paper Pen Publishing House",
+      "subtitle": "Publishing House & Community Bookstore Website",
+      "category": "Business",
+      "status": "Ongoing",
+      "featured": true,
+      "isConfidential": false,
+      "projectType": "Responsive Business Website (Flutter Web)",
+      "architecture": "Layered Architecture · JSON Content · GoRouter",
+      "startDate": "2022",
+      "endDate": "Present",
+      "accentHex": "#6D28D9",
+      "description": "A digital presence for Paper Pen Publishing House, focused on connecting readers with books and creating a warm, welcoming and community-driven publishing and bookstore experience.",
+      "roleSummary": "Designed and built the responsive Flutter Web experience with separate desktop and mobile compositions, declarative routing, and JSON-driven catalog and book-fair event data.",
+      "highlights": [
+        "Separates content configuration from UI widgets so catalog and book fair updates stay effortless.",
+        "Crafted with editorial serif/sans pairing and welcoming community book-fair storytelling."
+      ],
+      "features": [
+        "Homepage",
+        "Navigation",
+        "Book showcases",
+        "Brand identity",
+        "Book fair-related promotional sections",
+        "Responsive website layouts",
+        "Desktop and mobile website previews"
+      ],
+      "technologies": [
+        "Flutter Web",
+        "Dart",
+        "GoRouter",
+        "URL Launcher",
+        "Responsive Design",
+        "JSON"
+      ],
+      "platforms": [
+        "Flutter Web",
+        "Desktop Web",
+        "Mobile Web"
+      ],
+      "repositoryUrl": "https://github.com/baniksayan/Paper-Pen-Publishing-House",
+      "liveUrl": null,
+      "cover": {
+        "id": "pp-cover",
+        "title": "Paper Pen Publishing House — Desktop Homepage",
+        "assetPath": "assets/projects/paper_pen/desktop_home.png",
+        "expectedFilename": "desktop_home.png",
+        "aspectRatio": 1.6,
+        "recommendedDimensions": "1920 × 1200 px",
+        "deviceType": "web",
+        "orientation": "landscape",
+        "wireframeKind": "editorial_web"
+      },
+      "galleryGroups": [
+        {
+          "id": "desktop",
+          "label": "Desktop Web",
+          "deviceType": "web",
+          "description": "Wide browser compositions showcasing editorial layout, book collections, and fair announcements.",
+          "items": [
+            {
+              "id": "pp-d-home",
+              "title": "Homepage & Brand Identity",
+              "assetPath": "assets/projects/paper_pen/desktop_home.png",
+              "expectedFilename": "desktop_home.png",
+              "aspectRatio": 1.6,
+              "recommendedDimensions": "1920 × 1200 px",
+              "deviceType": "web",
+              "orientation": "landscape",
+              "wireframeKind": "editorial_web",
+              "description": "Warm editorial hero with clear navigation and publishing house mission."
+            },
+            {
+              "id": "pp-d-books",
+              "title": "Book Showcases",
+              "assetPath": "assets/projects/paper_pen/desktop_books.png",
+              "expectedFilename": "desktop_books.png",
+              "aspectRatio": 1.6,
+              "recommendedDimensions": "1920 × 1200 px",
+              "deviceType": "web",
+              "orientation": "landscape",
+              "wireframeKind": "store_grid",
+              "description": "Responsive catalog grid highlighting featured titles and categories."
+            },
+            {
+              "id": "pp-d-fairs",
+              "title": "Book Fair Promotional Section",
+              "assetPath": "assets/projects/paper_pen/desktop_fairs.png",
+              "expectedFilename": "desktop_fairs.png",
+              "aspectRatio": 1.6,
+              "recommendedDimensions": "1920 × 1200 px",
+              "deviceType": "web",
+              "orientation": "landscape",
+              "wireframeKind": "editorial_web",
+              "description": "Promotional event section connecting North Bengal readers with upcoming stalls."
+            }
+          ]
+        },
+        {
+          "id": "mobile",
+          "label": "Mobile Web",
+          "deviceType": "mobile",
+          "description": "Adapted smartphone web experience ensuring effortless reading and navigation on small viewports.",
+          "items": [
+            {
+              "id": "pp-m-home",
+              "title": "Mobile Homepage",
+              "assetPath": "assets/projects/paper_pen/mobile_home.png",
+              "expectedFilename": "mobile_home.png",
+              "aspectRatio": 0.4615,
+              "recommendedDimensions": "1080 × 2340 px",
+              "deviceType": "mobile",
+              "orientation": "portrait",
+              "wireframeKind": "editorial_web",
+              "description": "Compact navigation and vertical rhythm tuned for mobile browsers."
+            },
+            {
+              "id": "pp-m-catalog",
+              "title": "Mobile Book Showcase",
+              "assetPath": "assets/projects/paper_pen/mobile_books.png",
+              "expectedFilename": "mobile_books.png",
+              "aspectRatio": 0.4615,
+              "recommendedDimensions": "1080 × 2340 px",
+              "deviceType": "mobile",
+              "orientation": "portrait",
+              "wireframeKind": "store_grid",
+              "description": "Thumb-friendly book browsing cards and responsive spacing."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "isbn-scanner",
+      "title": "ISBN Book Price Scanner / BookFair Manager",
+      "subtitle": "Offline-First Book Scanning, Price Lookup & Inventory Workflows",
+      "category": "Personal",
+      "status": "Ongoing",
+      "featured": true,
+      "isConfidential": false,
+      "projectType": "Book Scanning & Price Lookup Application",
+      "architecture": "MVVM · Offline-First Local Storage",
+      "startDate": "2026",
+      "endDate": "Present",
+      "accentHex": "#0D9488",
+      "description": "A Flutter application designed to simplify book identification and price checking through ISBN barcode scanning and manual book search, paired with companion BookFair Manager inventory and reporting workflows.",
+      "roleSummary": "Designed and developed end-to-end with offline-first architecture, reusable lookup logic, barcode scanning integration, local persistence, and PDF/Excel export utilities.",
+      "highlights": [
+        "Offline-first architecture supporting fast lookup even in crowded book fair venues with weak connectivity.",
+        "Unified lookup workflow combining live ISBN barcode scanning and instant manual search.",
+        "Companion BookFair Manager repository extends workflows with Riverpod, GoRouter, Hive, and reporting exports."
+      ],
+      "features": [
+        "Splash screen",
+        "Login screen",
+        "Main dashboard",
+        "Barcode scanning",
+        "Manual search",
+        "Book details",
+        "Local inventory",
+        "Search results"
+      ],
+      "technologies": [
+        "Flutter",
+        "Dart",
+        "MVVM",
+        "Hive",
+        "SharedPreferences",
+        "Mobile Scanner",
+        "PDF & Excel Export"
+      ],
+      "platforms": [
+        "Android",
+        "iOS"
+      ],
+      "repositoryUrl": "https://github.com/baniksayan/ISBN-Book-Price-Scanner-App",
+      "liveUrl": null,
+      "cover": {
+        "id": "isbn-cover",
+        "title": "ISBN Book Price Scanner — Preview",
+        "assetPath": "assets/projects/isbn_scanner/dashboard.png",
+        "expectedFilename": "dashboard.png",
+        "aspectRatio": 0.4615,
+        "recommendedDimensions": "1080 × 2340 px",
+        "deviceType": "mobile",
+        "orientation": "portrait",
+        "wireframeKind": "scanner"
+      },
+      "galleryGroups": [
+        {
+          "id": "mobile",
+          "label": "Mobile Screens",
+          "deviceType": "mobile",
+          "description": "Key mobile workflows from launch and authentication to barcode scanning and local inventory management.",
+          "items": [
+            {
+              "id": "isbn-splash",
+              "title": "Splash & Login",
+              "assetPath": "assets/projects/isbn_scanner/login.png",
+              "expectedFilename": "login.png",
+              "aspectRatio": 0.4615,
+              "recommendedDimensions": "1080 × 2340 px",
+              "deviceType": "mobile",
+              "orientation": "portrait",
+              "wireframeKind": "auth",
+              "description": "Entry and sign-in screens designed for rapid counter setup."
+            },
+            {
+              "id": "isbn-dashboard",
+              "title": "Main Dashboard",
+              "assetPath": "assets/projects/isbn_scanner/dashboard.png",
+              "expectedFilename": "dashboard.png",
+              "aspectRatio": 0.4615,
+              "recommendedDimensions": "1080 × 2340 px",
+              "deviceType": "mobile",
+              "orientation": "portrait",
+              "wireframeKind": "dashboard",
+              "description": "Quick entry to scanning, manual lookup, inventory, and sales tools."
+            },
+            {
+              "id": "isbn-scan",
+              "title": "ISBN Barcode Scanner",
+              "assetPath": "assets/projects/isbn_scanner/barcode_scanner.png",
+              "expectedFilename": "barcode_scanner.png",
+              "aspectRatio": 0.4615,
+              "recommendedDimensions": "1080 × 2340 px",
+              "deviceType": "mobile",
+              "orientation": "portrait",
+              "wireframeKind": "scanner",
+              "description": "Camera-powered ISBN detection with instant local price resolution."
+            },
+            {
+              "id": "isbn-search",
+              "title": "Manual Search & Results",
+              "assetPath": "assets/projects/isbn_scanner/search_results.png",
+              "expectedFilename": "search_results.png",
+              "aspectRatio": 0.4615,
+              "recommendedDimensions": "1080 × 2340 px",
+              "deviceType": "mobile",
+              "orientation": "portrait",
+              "wireframeKind": "list_detail",
+              "description": "Fast filtering and unified lookup results when barcodes are unavailable."
+            },
+            {
+              "id": "isbn-details",
+              "title": "Book Details & Inventory",
+              "assetPath": "assets/projects/isbn_scanner/book_details.png",
+              "expectedFilename": "book_details.png",
+              "aspectRatio": 0.4615,
+              "recommendedDimensions": "1080 × 2340 px",
+              "deviceType": "mobile",
+              "orientation": "portrait",
+              "wireframeKind": "list_detail",
+              "description": "Detailed pricing, ISBN metadata, and local stock status."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mandal-variety",
+      "title": "Mandal Variety",
+      "subtitle": "Grocery & Daily Essentials E-Commerce Application",
+      "category": "Personal",
+      "status": "Ongoing",
+      "featured": true,
+      "isConfidential": false,
+      "projectType": "E-Commerce Mobile Application",
+      "architecture": "MVVM",
+      "startDate": "2025",
+      "endDate": "2026",
+      "accentHex": "#2563EB",
+      "description": "A modern grocery and daily essentials commerce application featuring product discovery, cart management, wishlist, checkout and order tracking.",
+      "roleSummary": "Built the full Flutter shopping experience with MVVM architecture, Hive persistence, geolocation helpers, dynamic theming, and responsive previews.",
+      "highlights": [
+        "Structured MVVM separation across product discovery, cart, wishlist, and checkout states.",
+        "Integrates location features (Geolocator & Geocoding), dynamic theming, media playback, and local storage."
+      ],
+      "features": [
+        "Homepage",
+        "Product listings",
+        "Product details",
+        "Cart",
+        "Wishlist",
+        "Checkout",
+        "Order tracking",
+        "Authentication",
+        "Location features",
+        "Dynamic theming"
+      ],
+      "technologies": [
+        "Flutter",
+        "Dart",
+        "MVVM",
+        "Hive",
+        "Geolocator",
+        "Geocoding",
+        "Device Preview",
+        "URL Launcher",
+        "Video Player",
+        "Package Info Plus"
+      ],
+      "platforms": [
+        "Android",
+        "iOS"
+      ],
+      "repositoryUrl": "https://github.com/baniksayan/ecommerce_project",
+      "liveUrl": null,
+      "cover": {
+        "id": "mv-cover",
+        "title": "Mandal Variety — Homepage Preview",
+        "assetPath": "assets/projects/mandal_variety/home.png",
+        "expectedFilename": "home.png",
+        "aspectRatio": 0.4615,
+        "recommendedDimensions": "1080 × 2340 px",
+        "deviceType": "mobile",
+        "orientation": "portrait",
+        "wireframeKind": "store_grid"
+      },
+      "galleryGroups": [
+        {
+          "id": "mobile",
+          "label": "Mobile Storefront",
+          "deviceType": "mobile",
+          "description": "Core shopping flow spanning discovery, product detail, cart, checkout, and order tracking.",
+          "items": [
+            {
+              "id": "mv-home",
+              "title": "Homepage & Discovery",
+              "assetPath": "assets/projects/mandal_variety/home.png",
+              "expectedFilename": "home.png",
+              "aspectRatio": 0.4615,
+              "recommendedDimensions": "1080 × 2340 px",
+              "deviceType": "mobile",
+              "orientation": "portrait",
+              "wireframeKind": "store_grid",
+              "description": "Category navigation, featured essentials, and delivery location header."
+            },
+            {
+              "id": "mv-listings",
+              "title": "Product Listings & Details",
+              "assetPath": "assets/projects/mandal_variety/product_details.png",
+              "expectedFilename": "product_details.png",
+              "aspectRatio": 0.4615,
+              "recommendedDimensions": "1080 × 2340 px",
+              "deviceType": "mobile",
+              "orientation": "portrait",
+              "wireframeKind": "list_detail",
+              "description": "Rich product cards, variant options, wishlist toggles, and add-to-cart controls."
+            },
+            {
+              "id": "mv-cart",
+              "title": "Cart & Checkout",
+              "assetPath": "assets/projects/mandal_variety/cart_checkout.png",
+              "expectedFilename": "cart_checkout.png",
+              "aspectRatio": 0.4615,
+              "recommendedDimensions": "1080 × 2340 px",
+              "deviceType": "mobile",
+              "orientation": "portrait",
+              "wireframeKind": "checklist",
+              "description": "Quantity controls, price summary, and streamlined checkout confirmation."
+            },
+            {
+              "id": "mv-tracking",
+              "title": "Order Tracking & Auth",
+              "assetPath": "assets/projects/mandal_variety/order_tracking.png",
+              "expectedFilename": "order_tracking.png",
+              "aspectRatio": 0.4615,
+              "recommendedDimensions": "1080 × 2340 px",
+              "deviceType": "mobile",
+              "orientation": "portrait",
+              "wireframeKind": "profile",
+              "description": "Order progress milestones alongside user account and location preferences."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dating-app",
+      "title": "Dating Application",
+      "subtitle": "iOS-First Flutter Authentication, Onboarding & Profile Flows",
+      "category": "Experimental",
+      "status": "Work in Progress",
+      "featured": false,
+      "isConfidential": false,
+      "projectType": "iOS-First Mobile Application",
+      "architecture": "Riverpod · GoRouter · REST API Client",
+      "startDate": "2026",
+      "endDate": null,
+      "accentHex": "#6D28D9",
+      "description": "An iOS-first Flutter dating application featuring authentication, OTP verification, guided onboarding, profile creation and photo upload workflows.",
+      "roleSummary": "Focused on polished iOS-inspired visual hierarchy, Riverpod state management, Dio API integration layer, and guided multi-step onboarding.",
+      "highlights": [
+        "Labeled transparently as Work in Progress while backend-connected screens evolve.",
+        "Explores refined minimal aesthetics inspired by modern iOS interaction patterns."
+      ],
+      "features": [
+        "Authentication",
+        "OTP verification",
+        "Onboarding",
+        "Profile creation",
+        "Photo uploads",
+        "Responsive layouts"
+      ],
+      "technologies": [
+        "Flutter",
+        "Dart",
+        "Riverpod",
+        "REST APIs",
+        "Dio",
+        "JSON",
+        "Hive"
+      ],
+      "platforms": [
+        "iOS",
+        "Android"
+      ],
+      "repositoryUrl": "https://github.com/baniksayan/dating_app",
+      "liveUrl": null,
+      "cover": {
+        "id": "da-cover",
+        "title": "Dating Application — Onboarding Preview",
+        "assetPath": "assets/projects/dating_app/onboarding.png",
+        "expectedFilename": "onboarding.png",
+        "aspectRatio": 0.4615,
+        "recommendedDimensions": "1080 × 2340 px",
+        "deviceType": "mobile",
+        "orientation": "portrait",
+        "wireframeKind": "auth"
+      },
+      "galleryGroups": [
+        {
+          "id": "mobile",
+          "label": "iOS-First Flows",
+          "deviceType": "mobile",
+          "description": "Current onboarding, verification, and profile setup interfaces.",
+          "items": [
+            {
+              "id": "da-auth",
+              "title": "Authentication & OTP",
+              "assetPath": "assets/projects/dating_app/auth_otp.png",
+              "expectedFilename": "auth_otp.png",
+              "aspectRatio": 0.4615,
+              "recommendedDimensions": "1080 × 2340 px",
+              "deviceType": "mobile",
+              "orientation": "portrait",
+              "wireframeKind": "auth",
+              "description": "Minimal authentication and OTP code entry screens."
+            },
+            {
+              "id": "da-onboarding",
+              "title": "Guided Onboarding",
+              "assetPath": "assets/projects/dating_app/onboarding.png",
+              "expectedFilename": "onboarding.png",
+              "aspectRatio": 0.4615,
+              "recommendedDimensions": "1080 × 2340 px",
+              "deviceType": "mobile",
+              "orientation": "portrait",
+              "wireframeKind": "profile",
+              "description": "Multi-step profile creation with smooth iOS-first transitions."
+            },
+            {
+              "id": "da-photos",
+              "title": "Photo Uploads",
+              "assetPath": "assets/projects/dating_app/photo_upload.png",
+              "expectedFilename": "photo_upload.png",
+              "aspectRatio": 0.4615,
+              "recommendedDimensions": "1080 × 2340 px",
+              "deviceType": "mobile",
+              "orientation": "portrait",
+              "wireframeKind": "store_grid",
+              "description": "Profile photo picker grid and upload preparation workflow."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "smartsplit",
+      "title": "SmartSplit",
+      "subtitle": "Expense Splitting & Restaurant Bill Tracking Application",
+      "category": "Experimental",
+      "status": "Completed",
+      "featured": false,
+      "isConfidential": false,
+      "projectType": "Cross-Platform Expense Utility",
+      "architecture": "MVVM · Responsive UI",
+      "startDate": "2025",
+      "endDate": "2025",
+      "accentHex": "#4F46E5",
+      "description": "A Flutter-based expense management application designed to simplify shared expenses and restaurant bill splitting through a structured MVVM architecture.",
+      "roleSummary": "Built responsive multi-platform UI and MVVM logic covering onboarding, shared expense workflows, restaurant bill splitting, and settings.",
+      "highlights": [
+        "Verified Flutter project targets across Android, iOS, macOS, Linux, Windows, and Web.",
+        "Demonstrates structured MVVM state separation for practical everyday math workflows."
+      ],
+      "features": [
+        "Splash",
+        "Onboarding",
+        "Dashboard",
+        "Expense splitting",
+        "Restaurant bill splitting",
+        "Settings"
+      ],
+      "technologies": [
+        "Flutter",
+        "Dart",
+        "MVVM",
+        "Responsive UI"
+      ],
+      "platforms": [
+        "Android",
+        "iOS",
+        "macOS",
+        "Linux",
+        "Windows",
+        "Web"
+      ],
+      "repositoryUrl": "https://github.com/baniksayan/SmartSplit",
+      "liveUrl": null,
+      "cover": {
+        "id": "ss-cover",
+        "title": "SmartSplit — Dashboard Preview",
+        "assetPath": "assets/projects/smartsplit/dashboard.png",
+        "expectedFilename": "dashboard.png",
+        "aspectRatio": 0.4615,
+        "recommendedDimensions": "1080 × 2340 px",
+        "deviceType": "mobile",
+        "orientation": "portrait",
+        "wireframeKind": "dashboard"
+      },
+      "galleryGroups": [
+        {
+          "id": "mobile",
+          "label": "App Screens",
+          "deviceType": "mobile",
+          "description": "Core flows for onboarding, dashboard overview, bill splitting, and preferences.",
+          "items": [
+            {
+              "id": "ss-onboarding",
+              "title": "Splash & Onboarding",
+              "assetPath": "assets/projects/smartsplit/onboarding.png",
+              "expectedFilename": "onboarding.png",
+              "aspectRatio": 0.4615,
+              "recommendedDimensions": "1080 × 2340 px",
+              "deviceType": "mobile",
+              "orientation": "portrait",
+              "wireframeKind": "auth",
+              "description": "Clean introduction to shared expense and restaurant bill workflows."
+            },
+            {
+              "id": "ss-dashboard",
+              "title": "Dashboard & Expense Split",
+              "assetPath": "assets/projects/smartsplit/dashboard.png",
+              "expectedFilename": "dashboard.png",
+              "aspectRatio": 0.4615,
+              "recommendedDimensions": "1080 × 2340 px",
+              "deviceType": "mobile",
+              "orientation": "portrait",
+              "wireframeKind": "dashboard",
+              "description": "Summary of active splits and quick actions for new bills."
+            },
+            {
+              "id": "ss-bill",
+              "title": "Restaurant Bill Splitting",
+              "assetPath": "assets/projects/smartsplit/bill_split.png",
+              "expectedFilename": "bill_split.png",
+              "aspectRatio": 0.4615,
+              "recommendedDimensions": "1080 × 2340 px",
+              "deviceType": "mobile",
+              "orientation": "portrait",
+              "wireframeKind": "checklist",
+              "description": "Structured split breakdown with per-person shares and settings."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

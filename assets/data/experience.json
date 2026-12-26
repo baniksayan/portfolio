@@ -1,0 +1,40 @@
+{
+  "items": [
+    {
+      "id": "wizard-communications",
+      "company": "Wizard Communications Pvt. Ltd.",
+      "role": "Flutter UI/UX Implementation Developer",
+      "employmentType": "Full-time",
+      "workMode": "Hybrid",
+      "location": "Kolkata, India",
+      "duration": "June 2025 – Present",
+      "isCurrent": true,
+      "summary": "Working on Flutter-based enterprise and restaurant management applications, implementing responsive interfaces, developing application workflows, integrating APIs and contributing to cross-platform UI/UX development.",
+      "responsibilities": [
+        "Implement responsive Flutter interfaces for mobile and tablet.",
+        "Translate Figma designs into production-ready interfaces.",
+        "Develop and maintain reusable UI components.",
+        "Integrate REST APIs and handle JSON responses.",
+        "Work with application state management and local storage.",
+        "Collaborate with designers, developers and QA teams.",
+        "Debug application issues and improve UI consistency.",
+        "Work on responsive layouts across different screen dimensions.",
+        "Contribute to application testing and release workflows."
+      ],
+      "technologies": [
+        "Flutter",
+        "Dart",
+        "Hive",
+        "REST APIs",
+        "JSON",
+        "Figma",
+        "Responsive UI",
+        "Git"
+      ],
+      "associatedProjectIds": [
+        "serviceworks",
+        "whizeats-pro"
+      ]
+    }
+  ]
+}
